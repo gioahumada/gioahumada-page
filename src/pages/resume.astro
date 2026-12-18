@@ -1,10 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import IntroQuote from '../components/IntroQuote.astro';
 import CvButtons from '../components/CvButtons';
 import SocialLinks from '../components/SocialLinks';
 import TypewriterTitle from '../components/TypewriterTitle.astro';
-import DitherBottom from '../components/DitherBottom.astro';
 import { profile } from '../data/resume';
 
 const jsonLd = {
@@ -17,6 +15,22 @@ const jsonLd = {
   alumniOf: { '@type': 'CollegeOrUniversity', name: profile.school },
   sameAs: profile.contact.flat().map((l) => l.url).filter((u): u is string => !!u && u.startsWith('http') && u !== profile.site),
 };
+
+// Patrón Truchet en blanco y negro: cada celda tiene dos arcos en esquinas
+// opuestas y una orientación pseudoaleatoria con semilla fija (siempre igual).
+const COLS = 10;
+const ROWS = 13;
+const T = 60;
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const tiles = Array.from({ length: COLS * ROWS }, (_, i) => {
+  const x = (i % COLS) * T;
+  const y = Math.floor(i / COLS) * T;
+  const h = T / 2;
+  return rand() < 0.5
+    ? `M${x + h} ${y}A${h} ${h} 0 0 1 ${x} ${y + h}M${x + T} ${y + h}A${h} ${h} 0 0 0 ${x + h} ${y + T}`
+    : `M${x + h} ${y}A${h} ${h} 0 0 0 ${x + T} ${y + h}M${x} ${y + h}A${h} ${h} 0 0 1 ${x + h} ${y + T}`;
+}).join('');
 ---
 
 <Layout title="Résumé - Giovanni Ahumada" description="Descarga mi CV en versión visual o en versión compatible con sistemas ATS." pageKey="resume">
@@ -26,16 +40,29 @@ const jsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </Fragment>
 
-  <main class="resume-main">
-    <TypewriterTitle words={["Résumé", "Currículum", "Curriculum vitæ"]} />
-    <IntroQuote text="Estoy abierto a nuevas oportunidades: prácticas, proyectos y equipos donde pueda construir, aprender y aportar. Si algo de lo que hago te hace sentido, conversemos." />
+  <main class="panes resume-main">
+    <div class="resume-grid">
+      <!-- Texto sin caja -->
+      <div class="resume-pitch">
+        <TypewriterTitle words={["Résumé", "Currículum", "Curriculum vitæ"]} />
+        <p class="lede resume-lede">
+          <span class="ink">Estoy abierto a nuevas oportunidades: prácticas, proyectos y equipos donde pueda construir, aprender y aportar.</span>{' '}
+          Si algo de lo que hago te hace sentido, conversemos.
+        </p>
+        <div class="resume-content">
+          <CvButtons client:load />
+        </div>
+        <SocialLinks client:idle />
+      </div>
 
-    <div class="resume-content">
-      <CvButtons client:load />
+      <!-- Patrón decorativo en caja -->
+      <div class="resume-stage pane" aria-hidden="true">
+        <svg class="resume-pattern" viewBox={`0 0 ${COLS * T} ${ROWS * T}`} preserveAspectRatio="xMidYMid slice">
+          <rect width="100%" height="100%" fill="#fff" />
+          <path d={tiles} fill="none" stroke="#111" stroke-width="13" stroke-linecap="butt" />
+        </svg>
+      </div>
     </div>
-    <DitherBottom>
-      <SocialLinks client:idle />
-    </DitherBottom>
   </main>
 </Layout>
 
@@ -44,11 +71,48 @@ const jsonLd = {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 112vh;
+    padding-inline: var(--gutter);
   }
 
   .wrapper {
     overflow-x: clip;
+  }
+
+  .resume-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--col-gap);
+    padding-top: var(--gutter);
+    align-items: start;
+  }
+
+  .resume-pitch {
+    position: sticky;
+    top: 5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: clamp(2.5rem, 6vw, 5rem) 0;
+  }
+
+  /* El título tipeado usa la escala display */
+  .resume-pitch .typewriter {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+    font-size: var(--display);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    color: var(--color-ink);
+  }
+
+  .resume-lede {
+    max-width: 30ch;
   }
 
   .resume-content {
@@ -56,52 +120,21 @@ const jsonLd = {
     z-index: 1;
   }
 
-  .cv-social {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .cv-social-label {
-    font-size: var(--text-sm);
-    color: var(--primary-color);
-  }
-
-  .cv-social-dock {
-    display: flex;
-    gap: 0.25rem;
-  }
-
-  .cv-social-dock a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    color: var(--primary-color);
-    transition: transform 0.2s ease;
-  }
-
-  .cv-social-dock a:hover {
-    transform: scale(1.12);
-  }
-
   .cv-actions {
     display: flex;
-    justify-content: center;
-    gap: 1rem;
+    gap: 0.6rem;
     flex-wrap: wrap;
-    margin: 2rem auto 0;
-    padding: 0 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .cv-actions .btn:disabled {
+    opacity: 0.6;
   }
 
   .cv-robot {
-    margin-top: 1.5rem;
-    text-align: center;
-    font-size: var(--text-sm);
-    color: var(--primary-color);
+    margin-top: 1rem;
+    font-size: var(--text-body);
+    color: var(--color-muted);
   }
 
   .cv-robot .visually-hidden {
@@ -115,6 +148,7 @@ const jsonLd = {
 
   .cv-robot-who {
     display: inline-block;
+    color: var(--color-ink);
     animation: cv-who-in 0.4s ease both;
   }
 
@@ -129,16 +163,18 @@ const jsonLd = {
 
   .cv-robot-link {
     font: inherit;
-    color: inherit;
+    color: var(--color-ink);
     background: none;
     border: 0;
     padding: 0;
     text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
     cursor: pointer;
   }
 
   .cv-robot-link:hover:not(:disabled) {
-    opacity: 0.7;
+    text-decoration-color: currentColor;
   }
 
   .cv-robot-link:disabled {
@@ -146,10 +182,67 @@ const jsonLd = {
   }
 
   .cv-status {
-    min-height: 1.5rem;
-    margin-top: 1rem;
-    text-align: center;
-    font-size: var(--text-sm);
-    color: var(--primary-color);
+    min-height: 1.25rem;
+    margin-top: 0.5rem;
+    font-size: var(--text-body);
+    color: var(--color-muted);
+  }
+
+  .cv-social {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .cv-social-label {
+    font-size: var(--text-body);
+    color: var(--color-muted);
+  }
+
+  .cv-social-dock {
+    display: flex;
+    gap: 1.1rem;
+  }
+
+  .cv-social-dock a {
+    display: flex;
+    color: var(--color-muted);
+    transition: color 0.2s ease;
+  }
+
+  .cv-social-dock a:hover {
+    color: var(--color-ink);
+  }
+
+  /* ── Patrón decorativo ──────────────────────────────────────────── */
+  .resume-stage {
+    position: relative;
+    min-height: min(calc(100svh - 2 * var(--gutter)), 52rem);
+    padding: 0;
+    background: #fff;
+    box-shadow: var(--pane-edge);
+  }
+
+  .resume-pattern {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  @media (max-width: 900px) {
+    .resume-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .resume-pitch {
+      position: static;
+      padding-bottom: 1rem;
+    }
+
+    .resume-stage {
+      min-height: 28rem;
+    }
   }
 </style>

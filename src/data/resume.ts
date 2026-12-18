@@ -25,7 +25,7 @@ const tech = (icon: { title: string; hex: string; path: string }, url: string) =
 
 export const profile = {
   name: "Giovanni Ahumada Tapia",
-  role: "Estudiante de Ingeniería Informática",
+  role: "Ingeniero Informático",
   school: PUCV,
   email: "giovanni.ahumada@pucv.cl",
   site: "https://gioahumada.cl",
@@ -44,7 +44,7 @@ export const profile = {
   ] as Link[][],
   summaryLead: "Perfil académico.",
   summary:
-    "Estudiante de Ingeniería Informática de la Pontificia Universidad Católica de Valparaíso, con experiencia en investigación aplicada en inteligencia artificial generativa, modelos de lenguaje y desarrollo de software. Coautor de una publicación en IEEE ICA-ACCA 2024 y ayudante de investigación desde 2024. Interés en el seguimiento y aplicación de avances recientes en LLM, IA generativa y sistemas inteligentes, especialmente en contextos de desarrollo de software y educación.",
+    "Ingeniero Informático de la Pontificia Universidad Católica de Valparaíso, con experiencia en investigación aplicada en inteligencia artificial generativa, modelos de lenguaje y desarrollo de software. Coautor de una publicación en IEEE ICA-ACCA 2024 y ayudante de investigación desde 2024. Interés en el seguimiento y aplicación de avances recientes en LLM, IA generativa y sistemas inteligentes, especialmente en contextos de desarrollo de software y educación.",
   education: [
     {
       org: PUCV, place: VALPO, role: "Ingeniería Informática, en curso", period: "Marzo 2023 – Presente",

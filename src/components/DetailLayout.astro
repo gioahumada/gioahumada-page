@@ -1,0 +1,138 @@
+---
+/**
+ * Layout de detalle: info sin caja a la izquierda (fija al hacer scroll),
+ * media a sangre en panel + contenido a la derecha.
+ */
+import TagList from './TagList.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  date: Date;
+  tags: string[];
+  back: { href: string; label: string };
+  link?: string;
+}
+
+const { title, description, date, tags, back, link } = Astro.props;
+
+const formattedDate = new Intl.DateTimeFormat('es-CL', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(date);
+const hasStage = Astro.slots.has('stage');
+---
+
+<main class="panes detail">
+  <aside class="detail-aside">
+    <a href={back.href} class="detail-back">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4" /></svg>
+      {back.label}
+    </a>
+    <h1 class="display detail-title">{title}</h1>
+    {description && <p class="lede detail-desc">{description}.</p>}
+    <time class="caption" datetime={date.toISOString()}>{formattedDate}</time>
+    {tags.length > 0 && <TagList tags={tags} />}
+    {link && (
+      <a href={link} target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--md">
+        Visitar
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
+      </a>
+    )}
+  </aside>
+
+  <div class="detail-main">
+    {hasStage && (
+      <div class="detail-stage"><slot name="stage" /></div>
+    )}
+    <div class="detail-body pane">
+      <slot />
+    </div>
+  </div>
+</main>
+
+<style>
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--pane-gap) var(--col-gap);
+  padding: var(--gutter) var(--gutter) 0;
+  align-items: start;
+}
+
+.detail-aside {
+  position: sticky;
+  top: 5.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  text-decoration: none !important;
+  transition: color 0.2s ease;
+}
+
+.detail-back:hover {
+  color: var(--color-ink);
+}
+
+.detail-back svg {
+  width: 14px;
+  height: 14px;
+}
+
+.detail-title {
+  text-wrap: balance;
+}
+
+.detail-desc {
+  max-width: 28ch;
+}
+
+.btn--md {
+  margin-top: 0.5rem;
+  font-size: var(--text-body);
+}
+
+.detail-main {
+  display: grid;
+  gap: var(--pane-gap);
+  min-width: 0;
+}
+
+.detail-body {
+  padding: clamp(2rem, 4.5vw, 4rem);
+}
+
+/* Media a sangre: llena todo el panel */
+.detail-stage {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--pane-radius);
+  overflow: hidden;
+  background: #000;
+  box-shadow: var(--pane-edge);
+}
+
+.detail-stage :global(img),
+.detail-stage :global(video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 900px) {
+  .detail {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-aside {
+    position: static;
+  }
+}
+</style>

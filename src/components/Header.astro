@@ -3,19 +3,11 @@ import '../styles/header.css';
 ---
 
 <header class="header" id="main-header">
-  <nav class="nav-container lg-glass">
-    <div class="brand">
-      <div class="logo-container">
-        <a href="/"><img src="/logo.webp" alt="Logo" class="logo-image" /></a>
-      </div>
-      <div class="brand-text">
-        <h1 class="name">Giovanni Ahumada</h1>
-        <p class="position">Estudiante de Ingeniería Informática</p>
-      </div>
-    </div>
-    <div class="nav-links">
-      <a href="/resume" class="nav-link">Résumé</a>
-    </div>
+  <nav class="nav-container lg-glass" aria-label="Principal">
+    <a href="/" class="brand" aria-label="Inicio">
+      <span class="logo-container"><img src="/logo.webp" alt="" class="logo-image" width="36" height="36" /></span>
+      <span class="name">Giovanni Ahumada</span>
+    </a>
   </nav>
 </header>
 
@@ -26,17 +18,29 @@ import '../styles/header.css';
     const header = document.getElementById('main-header');
     if (!header) return;
 
+    // El header aparece al llegar a la sección marcada con
+    // [data-header-trigger] (Proyectos en la home); si no hay, tras la primera sección.
+    const trigger = document.querySelector<HTMLElement>('[data-header-trigger]');
+    const first = document.querySelector<HTMLElement>('main > :first-child');
+    const threshold = () => {
+      const h = header.offsetHeight;
+      if (trigger) return trigger.getBoundingClientRect().top + window.scrollY - h;
+      if (!first) return window.innerHeight * 0.6;
+      const bottom = first.offsetTop + first.offsetHeight - h;
+      return Math.max(240, Math.min(bottom, window.innerHeight * 0.9));
+    };
+
     const handleScroll = () => {
-      if (window.scrollY > 50) {
-        header.classList.add('scrolled');
-      } else {
-        header.classList.remove('scrolled');
-      }
+      header.classList.toggle('shown', window.scrollY > threshold());
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
     handleScroll();
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   });
 </script>

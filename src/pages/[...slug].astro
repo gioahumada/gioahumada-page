@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import MarkdownContent from '../components/MarkdownContent.astro';
-import TagList from '../components/TagList.astro';
+import DetailLayout from '../components/DetailLayout.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -14,125 +14,30 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-
-// Formatear la fecha
-const formattedDate = new Date(project.data.date).toLocaleDateString('es-ES', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric'
-});
+const { title, description, date, tags, media, link } = project.data;
 ---
 
-<Layout title={project.data.title} description={project.data.description} pageKey="projectDetail">
-  <article class="project-detail">
-    <header class="project-header">
-      <div class="project-meta">
-        <h1>{project.data.title}</h1>
-        <time datetime={project.data.date.toISOString()}>{formattedDate}</time>
-        <TagList tags={project.data.tags} centered />
-      </div>
-      
-      <div class="media-container">
-        {project.data.media.type === 'video' ? (
-          <video 
-            controls
-            poster={project.data.media.thumbnail}
-            preload="none"
-          >
-            <source src={project.data.media.url} type="video/mp4" />
-          </video>
-        ) : (
-          <img 
-            src={project.data.media.url} 
-            alt={project.data.title}
-            loading="eager"
-          />
-        )}
-      </div>
-    </header>
-
-    <div class="project-description">
-      <p class="description-text">{project.data.description}</p>
-    </div>
+<Layout title={title} description={description} pageKey="projectDetail">
+  <DetailLayout
+    title={title}
+    description={description}
+    date={date}
+    tags={tags}
+    link={link}
+    back={{ href: '/#proyectos', label: 'Proyectos' }}
+  >
+    <Fragment slot="stage">
+      {media.type === 'video' ? (
+        <video controls poster={media.thumbnail} preload="none">
+          <source src={media.url} type="video/mp4" />
+        </video>
+      ) : (
+        <img src={media.url} alt={title} loading="eager" />
+      )}
+    </Fragment>
 
     <MarkdownContent>
       <Content />
     </MarkdownContent>
-
-  </article>
+  </DetailLayout>
 </Layout>
-
-<style>
-.project-detail {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-}
-
-.project-header {
-  margin-bottom: 2rem;
-}
-
-.project-meta {
-  margin-bottom: 1.5rem;
-  text-align: center;
-}
-
-.project-meta h1 {
-  font-size: var(--text-title);
-  font-weight: 500;
-  margin-bottom: 0.5rem;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-}
-
-time {
-  font-size: var(--text-xs);
-  color: var(--primary-color);
-  opacity: 0.8;
-}
-
-.media-container {
-  margin: 2rem auto;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-  max-width: 600px;
-  aspect-ratio: 16/9;
-}
-
-.media-container img,
-.media-container video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.project-description {
-  margin: 2rem auto;
-  padding: 1.5rem;
-  background: #f8f8f8;
-  border-radius: 0.5rem;
-  max-width: 600px;
-}
-
-.description-text {
-  font-size: var(--text-base);
-  line-height: 1.6;
-  color: var(--primary-color);
-}
-
-
-/* Responsive */
-@media (max-width: 768px) {
-  .project-detail {
-    padding: 1rem;
-  }
-
-  .media-container,
-  .project-description {
-    max-width: 100%;
-  }
-}
-</style> 

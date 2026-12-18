@@ -1,194 +1,81 @@
+/* Barra fija; oculta hasta pasar la primera sección (ver Header.astro) */
 .header {
-  background-color: transparent;
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 1000;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  border-bottom: 1px solid transparent;
+  transform: translateY(calc(-100% - 2px));
+  transition: transform 0.32s var(--ease-sheet);
+  pointer-events: none;
 }
 
-.header.scrolled {
-  background-color: transparent;
-  border-bottom: 1px solid transparent;
-  box-shadow: none;
-}
-
-@media (max-width: 768px) {
-  .header,
-  .header.scrolled {
-    background-color: #fff;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .nav-container.lg-glass {
-    margin: 0 auto;
-    border-radius: 0;
-    background-color: transparent;
-    background-image: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-  }
-}
-
-@keyframes slideDown {
-  from {
-    transform: translateY(-100%);
-  }
-
-  to {
-    transform: translateY(0);
-  }
+.header.shown {
+  transform: none;
+  pointer-events: auto;
 }
 
 .nav-container {
-  max-width: 1200px;
-  margin: 0.75rem auto;
-  padding: 0.75rem 1rem;
-  border-radius: 9999px;
   display: flex;
-  transition: padding 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  justify-content: space-between;
   align-items: center;
+  height: 54px;
+  padding: 0 var(--gutter);
+}
+
+/* Desktop: fondo liquid glass (glisse) */
+.nav-container.lg-glass {
+  --lg-glass: color-mix(in srgb, #fff 62%, transparent);
+  --lg-blur: 14px;
+  --lg-filter: saturate(1.6);
+  --lg-edge: transparent;
+  --lg-drop: transparent;
+  border-radius: 0;
+  box-shadow: 0 0.5px 0 var(--color-rule);
+}
+
+/* Mobile: blanco sólido, sin transparencias */
+@media (max-width: 768px) {
+  .nav-container.lg-glass {
+    background-color: #fff;
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .brand {
-  display: flex;
-  min-width: 0;
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  text-align: center;
+  gap: 0.65rem;
+  color: var(--color-ink);
+  text-decoration: none !important;
 }
 
 .logo-container {
   display: flex;
-  align-items: center;
   line-height: 0;
-}
-
-.logo-container a {
-  display: flex;
 }
 
 .logo-image {
   display: block;
-  width: 44px;
-  height: 44px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
   transform-origin: center;
-  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1), height 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.logo-container:hover .logo-image {
+/* Se mantiene: el logo gira al pasar el mouse */
+.brand:hover .logo-image {
   transform: rotate(360deg);
 }
 
-.brand-text {
-  display: flex;
-  min-width: 0;
-  text-align: left;
-  flex-direction: column;
-  gap: 0.0625rem;
-  align-items: flex-start;
-  /* Align text to start */
-}
-
 .name {
-  font-size: 1.375rem;
-  line-height: 1.1;
-  font-weight: 500;
-  color: var(--primary-color);
-  letter-spacing: -0.01em;
-  margin: 0;
-  transition: font-size 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.position {
-  max-width: 100%;
-  font-size: 0.875rem;
-  line-height: 1.25;
-  color: var(--primary-color);
-  opacity: 0.8;
-  margin: 0;
-  transition: font-size 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (max-width: 480px) {
-  .nav-container {
-    padding: 0.625rem 0.75rem;
-  }
-
-  .logo-image {
-    width: 40px;
-    height: 40px;
-  }
-
-  .name {
-    font-size: 1.375rem;
-  }
-
-  .brand-text {
-    align-items: flex-start;
-  }
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-}
-
-.nav-link {
-  font-size: 0.875rem;
-  color: var(--primary-color);
-  text-decoration: none;
-  font-weight: 500;
-  padding: 0.375rem 0.75rem;
-  border-radius: 9999px;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.nav-link:hover {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-.header.scrolled .nav-container {
-  padding-top: 0.4rem;
-  padding-bottom: 0.4rem;
-}
-
-.header.scrolled .logo-image {
-  width: 38px;
-  height: 38px;
-}
-
-.header.scrolled .name {
-  font-size: 1.2rem;
-}
-
-.header.scrolled .position {
-  font-size: 0.8125rem;
-}
-
-@media (max-width: 480px) {
-  .header.scrolled .logo-image {
-    width: 34px;
-    height: 34px;
-  }
-}
-
-@media (max-width: 768px) {
-  .nav-container {
-    justify-content: flex-start;
-  }
-
-  .nav-links {
-    display: none;
-  }
-
-  .position {
-    display: none;
-  }
+  font-size: 1.3rem;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
 }
 
 @media print {

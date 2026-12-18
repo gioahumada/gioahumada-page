@@ -1,12 +1,20 @@
 ---
 import { getCollection } from 'astro:content';
-const projects = await getCollection('projects');
 
-// Ordenar por fecha
+interface Props {
+  /** Cuántos proyectos recientes se muestran grandes */
+  highlights?: number;
+}
+const { highlights = 2 } = Astro.props;
+
+const projects = await getCollection('projects');
 projects.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
+const featured = projects.slice(0, highlights);
+const rest = projects.slice(highlights);
+
 const projectsByYear: Record<number, typeof projects> = {};
-for (const project of projects) {
+for (const project of rest) {
   const year = project.data.date.getUTCFullYear();
   (projectsByYear[year] ??= []).push(project);
 }
@@ -14,138 +22,226 @@ const years = Object.keys(projectsByYear).map(Number).sort((a, b) => b - a);
 const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZone: 'UTC' });
 ---
 
-<section class="projects-container">
-  {years.map((year) => (
-    <section class="project-year-group" aria-labelledby={`projects-${year}`}>
-      <h3 class="project-year-heading" id={`projects-${year}`}>
-        <span class="year-branch" aria-hidden="true"></span>{year}
-      </h3>
-      <div class="projects-grid">
-        {projectsByYear[year].map((project, index) => (
-          <article class:list={["project-card", { "project-card--image": project.data.media.type !== 'video', "project-card--lcp": year === years[0] && index === 0 }]}>
-            <a href={`/${project.id}`} class="project-link">
-              <div class="project-media">
-                {project.data.media.type === 'video' ? (
-                  <>
-                    <img
-                      src={project.data.media.thumbnail}
-                      alt={project.data.title}
-                      class="thumbnail"
-                      loading={year === years[0] && index === 0 ? 'eager' : 'lazy'}
-                      fetchpriority={year === years[0] && index === 0 ? 'high' : 'auto'}
-                    />
-                    <video
-                      class="video-player"
-                      poster={project.data.media.thumbnail}
-                      muted
-                      loop
-                      playsinline
-                      preload="none"
-                    >
-                      <source src={project.data.media.url} type="video/mp4" />
-                    </video>
-                  </>
-                ) : (
-                  <img src={project.data.media.url} alt={project.data.title} loading={year === years[0] && index === 0 ? 'eager' : 'lazy'} fetchpriority={year === years[0] && index === 0 ? 'high' : 'auto'} />
-                )}
-              </div>
-              <div class="project-content">
-                <h4>{project.data.title}</h4>
-                <p class="project-month">
-                  <span class="month-dash" aria-hidden="true">–</span>
-                  {monthFormatter.format(project.data.date)}
-                </p>
-              </div>
-            </a>
-          </article>
-        ))}
+<section class="projects" id="proyectos" aria-labelledby="proyectos-title" data-header-trigger>
+  <header class="projects-intro">
+    <h2 id="proyectos-title" class="statement">Proyectos</h2>
+  </header>
+
+  {featured.map((project, i) => (
+    <article class:list={['feature', { 'feature--flip': i % 2 === 1 }]} data-reveal>
+      <div class="feature-copy">
+        <h3 class="feature-title"><a href={`/${project.id}`}>{project.data.title}</a></h3>
+        <ul class="feature-tags" aria-label="Tecnologías">
+          {project.data.tags.map((tag) => <li class="pill">{tag}</li>)}
+        </ul>
+        <a href={`/${project.id}`} class="btn btn--secondary feature-more">
+          Ver proyecto
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+        </a>
       </div>
-    </section>
+      <a href={`/${project.id}`} class:list={['feature-stage', 'project-card', { 'project-card--image': project.data.media.type !== 'video' }]} tabindex="-1" aria-hidden="true">
+        <div class="project-media feature-media">
+          {project.data.media.type === 'video' ? (
+            <>
+              <img src={project.data.media.thumbnail} alt="" class="thumbnail" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+              <video class="video-player" poster={project.data.media.thumbnail} muted loop playsinline preload="none">
+                <source src={project.data.media.url} type="video/mp4" />
+              </video>
+            </>
+          ) : (
+            <img src={project.data.media.url} alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+          )}
+        </div>
+      </a>
+    </article>
   ))}
+
+  <div class="archive">
+    {years.map((year) => (
+      <section class="archive-year" aria-labelledby={`projects-${year}`}>
+        <h3 class="archive-heading" id={`projects-${year}`}>{year}</h3>
+        <div class="projects-grid">
+          {projectsByYear[year].map((project) => (
+            <article class:list={['project-card', { 'project-card--image': project.data.media.type !== 'video' }]} data-reveal>
+              <a href={`/${project.id}`} class="project-link">
+                <div class="project-media">
+                  {project.data.media.type === 'video' ? (
+                    <>
+                      <img src={project.data.media.thumbnail} alt={project.data.title} class="thumbnail" loading="lazy" />
+                      <video class="video-player" poster={project.data.media.thumbnail} muted loop playsinline preload="none">
+                        <source src={project.data.media.url} type="video/mp4" />
+                      </video>
+                    </>
+                  ) : (
+                    <img src={project.data.media.url} alt={project.data.title} loading="lazy" />
+                  )}
+                </div>
+                <div class="project-content">
+                  <h4>{project.data.title}</h4>
+                  <p class="project-month">
+                    <span class="month-dash" aria-hidden="true">–</span>
+                    {monthFormatter.format(project.data.date)}
+                  </p>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
 </section>
 
 <style>
-.projects-container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 1rem auto 4rem;
-  padding: 0 1rem;
+.projects {
+  display: grid;
+  gap: clamp(3rem, 6vw, 5.5rem);
+  scroll-margin-top: 5rem;
 }
 
-.project-year-group + .project-year-group {
-  margin-top: 2rem;
+/* Todo el texto alineado a la misma columna que el hero */
+/* ── Intro (sin caja) ───────────────────────────────────────────────── */
+.projects-intro {
+  text-align: center;
+  padding-block: clamp(5rem, 9vw, 8rem) clamp(2.5rem, 5vw, 4rem);
 }
 
-.project-year-heading {
-  display: flex;
+/* ── Destacados: texto libre + media que llena el panel ─────────────── */
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--col-gap);
   align-items: center;
-  gap: 0.45rem;
-  margin: 0 0 0.75rem;
-  color: #555;
-  font-size: 1.125rem;
-  font-weight: 400;
-  line-height: 1.2;
 }
 
-.year-branch {
-  position: relative;
-  flex: none;
-  width: 0.45rem;
-  height: 1em;
+.feature--flip {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
 }
 
-.year-branch::before,
-.year-branch::after {
-  content: '';
-  position: absolute;
-  left: 0;
+.feature--flip .feature-copy {
+  order: 2;
 }
 
-.year-branch::before {
-  top: 0;
-  height: 50%;
-  border-left: 1px solid #bbb;
+.feature-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding-block: 2rem;
 }
 
-.year-branch::after {
-  top: 50%;
-  width: 0.45rem;
-  border-top: 1px solid #bbb;
+.feature-title {
+  font-size: var(--display);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.feature-title a {
+  color: inherit;
+  text-decoration: none !important;
+}
+
+.feature-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+.feature-more {
+  margin-top: 0.5rem;
+  font-size: var(--text-body);
+}
+
+.feature-stage {
+  display: block;
+}
+
+.feature-media {
+  border-radius: var(--pane-radius) !important;
+}
+
+/* ── Archivo por año (sin caja, el año va por fuera) ────────────────── */
+.archive {
+  display: grid;
+  gap: clamp(3.5rem, 6vw, 5rem);
+  padding-top: clamp(2rem, 4vw, 3.5rem);
+}
+
+.archive-year {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 1.5rem var(--col-gap);
+  align-items: start;
+}
+
+/* El año va a la izquierda, fijo al hacer scroll */
+.archive-heading {
+  position: sticky;
+  top: 5rem;
+  font-size: var(--statement);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--color-ink);
 }
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: clamp(1.5rem, 3vw, 2.25rem) clamp(1rem, 2vw, 1.5rem);
 }
 
 .project-link {
-  text-decoration: none;
+  display: block;
+  text-decoration: none !important;
   color: inherit;
 }
 
 .project-media {
   position: relative;
-  padding-top: 56.25%; /* 16:9 Aspect Ratio */
-  border-radius: 0.75rem;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--pane-round);
   overflow: hidden;
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  box-shadow: var(--pane-edge);
 }
 
 .project-media img,
 .project-media video {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* Apple-style shine effect for image-only project cards */
-.project-card--image .project-media {
-  overflow: hidden;
+.project-content {
+  padding-top: 0.75rem;
 }
 
+.project-content h4 {
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.project-month {
+  margin-top: 0.15rem;
+  color: var(--color-muted);
+  text-transform: capitalize;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+}
+
+.month-dash {
+  margin-right: 0.15rem;
+  color: var(--color-soft);
+  font-size: 1.25em;
+  font-weight: 300;
+}
+
+/* Brillo estilo Apple en tarjetas con imagen (se mantiene) */
 .project-card--image .project-media::after {
   content: '';
   position: absolute;
@@ -153,12 +249,7 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZon
   left: -75%;
   width: 55%;
   height: 100%;
-  background: linear-gradient(
-    100deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.28) 50%,
-    transparent 70%
-  );
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
   transform: skewX(-15deg);
   transition: left 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
@@ -167,36 +258,6 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZon
 
 .project-card--image:hover .project-media::after {
   left: 150%;
-}
-
-.project-card--image .project-media img {
-  transition: filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-
-.project-content {
-  padding: 0.75rem 0;
-}
-
-.project-content h4 {
-  font-size: 1.0625rem;
-  font-weight: 500;
-  line-height: 1.15;
-  margin-bottom: 0;
-}
-
-.project-month {
-  color: #6b6b6b;
-  text-transform: capitalize;
-  font-size: 0.9375rem;
-  line-height: 1.15;
-}
-
-.month-dash {
-  margin-right: 0.15rem;
-  color: #888;
-  font-size: 1.25em;
-  font-weight: 300;
 }
 
 .video-player {
@@ -216,24 +277,44 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZon
 .project-card:hover .thumbnail {
   opacity: 0;
 }
+
+/* ── Responsive ─────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .feature,
+  .feature--flip,
+  .archive-year {
+    grid-template-columns: 1fr;
+  }
+
+  .feature-copy,
+  .feature--flip .feature-copy {
+    order: 2;
+    padding-block: 1rem 2.5rem;
+  }
+
+  .archive-heading {
+    position: static;
+  }
+}
 </style>
 
 <script>
 import { onPageLoad } from "../lib/spa-lifecycle";
 
 onPageLoad(() => {
+  const cleanups: (() => void)[] = [];
   document.querySelectorAll<HTMLElement>('.project-card').forEach(card => {
     const video = card.querySelector('video');
     if (!video) return;
-
-    card.addEventListener('mouseenter', () => {
-      video.play();
-    });
-
-    card.addEventListener('mouseleave', () => {
-      video.pause();
-      video.currentTime = 0;
+    const enter = () => { video.play().catch(() => {}); };
+    const leave = () => { video.pause(); video.currentTime = 0; };
+    card.addEventListener('mouseenter', enter);
+    card.addEventListener('mouseleave', leave);
+    cleanups.push(() => {
+      card.removeEventListener('mouseenter', enter);
+      card.removeEventListener('mouseleave', leave);
     });
   });
+  return () => cleanups.forEach((fn) => fn());
 });
 </script>

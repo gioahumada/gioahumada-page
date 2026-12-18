@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import MarkdownContent from '../../components/MarkdownContent.astro';
-import TagList from '../../components/TagList.astro';
+import DetailLayout from '../../components/DetailLayout.astro';
 
 export async function getStaticPaths() {
   const documents = await getCollection('documents');
@@ -14,88 +14,19 @@ export async function getStaticPaths() {
 
 const { document } = Astro.props;
 const { Content } = await render(document);
-
-// Formatear la fecha
-const formattedDate = new Date(document.data.date).toLocaleDateString('es-ES', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric'
-});
+const { title, description, date, tags } = document.data;
 ---
 
-<Layout title={document.data.title} description={document.data.description} pageKey="documentDetail">
-  <article class="document-detail">
-    <header class="document-header">
-      <div class="document-meta">
-        <h1>{document.data.title}</h1>
-        <time datetime={document.data.date.toISOString()}>{formattedDate}</time>
-        <TagList tags={document.data.tags} centered />
-      </div>
-      <!-- {document.data.image && (
-        <img src={document.data.image} alt={document.data.title} class="document-image" />
-      )} -->
-    </header>
-
-    <!-- <div class="document-description">
-      <p class="description-text">{document.data.description}</p>
-    </div> -->
-
+<Layout title={title} description={description} pageKey="documentDetail">
+  <DetailLayout
+    title={title}
+    description={description}
+    date={date}
+    tags={tags}
+    back={{ href: '/documents', label: 'Documentos' }}
+  >
     <MarkdownContent>
       <Content />
     </MarkdownContent>
-  </article>
+  </DetailLayout>
 </Layout>
-
-<style>
-.document-detail {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-}
-
-.document-header {
-  margin-bottom: 2rem;
-}
-
-.document-meta {
-  margin-bottom: 1.5rem;
-  text-align: center;
-}
-
-.document-meta h1 {
-  font-size: var(--text-title);
-  font-weight: 500;
-  margin-bottom: 0.5rem;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-}
-
-time {
-  font-size: var(--text-xs);
-  color: var(--primary-color);
-  opacity: 0.8;
-}
-
-.document-image {
-  width: 100%;
-  height: auto;
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-.document-description {
-  margin: 2rem auto;
-  padding: 1.5rem;
-  background: #f8f8f8;
-  border-radius: 0.5rem;
-  max-width: 600px;
-}
-
-.description-text {
-  font-size: var(--text-base);
-  line-height: 1.6;
-  color: var(--primary-color);
-}
-
-
-</style>
