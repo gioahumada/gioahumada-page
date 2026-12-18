@@ -20,6 +20,7 @@ const items = photos.map((p) => {
 
 <CleanLayout title="Fotografías" description="Una selección de fotografías y momentos de Giovanni Ahumada." pageKey="photos">
   <PhotoBack client:load />
+  <div class="ambient" aria-hidden="true"><span></span><span></span></div>
 
   <div class="feed-frame">
     <div class="app__photos" id="photos-feed">
@@ -130,6 +131,7 @@ const items = photos.map((p) => {
 
 .photo {
   position: relative;
+  container-type: size;
   width: 100%;
   height: 100%;
   scroll-snap-align: start;
@@ -198,14 +200,22 @@ const items = photos.map((p) => {
   color: #fff;
   font-size: var(--text-h1);
   font-weight: 400;
-  line-height: 1.12;
+  line-height: 1.15;
   letter-spacing: -0.03em;
-  white-space: pre-line;
   overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* Al tocarlo se muestra completo */
+.photoFooter__title.is-open {
+  white-space: pre-line;
+  max-height: 45%;
+  max-height: 40cqh;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
 .photoFooter__meta {
@@ -237,6 +247,9 @@ const items = photos.map((p) => {
   color: rgb(255 255 255 / 0.5);
 }
 
+/* ── Fondo: brillo ambiental de la foto visible (solo escritorio) ─── */
+.ambient { display: none; }
+
 /* ── Escritorio: el feed es una pantalla centrada ─────────────────── */
 .desktop-photo-nav,
 .desktop-photo-controls { display: none; }
@@ -252,9 +265,44 @@ const items = photos.map((p) => {
     width: var(--photo-width);
     height: auto;
     aspect-ratio: 313 / 445;
-    top: calc(var(--photo-nav-space) / -2);
+    position: fixed;
+    left: 50%;
+    top: calc((100dvh - var(--photo-nav-space)) / 2);
+    translate: -50% -50%;
     border-radius: 20px;
     box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 80px -20px rgb(0 0 0 / 0.8);
+  }
+
+  .ambient {
+    position: fixed;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .ambient span {
+    position: absolute;
+    left: 50%;
+    top: calc((100dvh - var(--photo-nav-space)) / 2);
+    width: calc(var(--photo-width) * 2.4);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: center / cover no-repeat;
+    border-radius: 50%;
+    filter: blur(90px) saturate(1.4);
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+
+  .ambient span.on { opacity: 0.22; }
+
+  /* Trama de puntos muy tenue encima, como en el resto del sitio */
+  .ambient::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgb(255 255 255 / 0.07) 1px, transparent 1.3px) 0 0 / 18px 18px;
+    mask-image: radial-gradient(ellipse at 50% 45%, transparent 25%, #000 75%);
   }
 
   .photoSidebar { display: none; }
@@ -332,8 +380,24 @@ const items = photos.map((p) => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const index = () => Math.round(feed.scrollTop / feed.clientHeight);
 
+    const glows = [...document.querySelectorAll<HTMLElement>('.ambient span')];
+    let shown = -1;
+    let layer = 0;
+    const ambient = (i: number) => {
+      if (i === shown || !glows.length || !photos[i]) return;
+      shown = i;
+      const src = photos[i].querySelector<HTMLImageElement>('.photo__image')?.getAttribute('src');
+      if (!src) return;
+      layer = 1 - layer;
+      glows[layer].style.backgroundImage = `url("${src}")`;
+      glows[layer].classList.add('on');
+      glows[1 - layer].classList.remove('on');
+    };
+
     const update = () => {
       const i = index();
+      ambient(i);
+      photos.forEach((p, k) => { if (k !== i) p.querySelector('.photoFooter__title.is-open')?.classList.remove('is-open'); });
       controls.forEach((b) => {
         b.disabled = Number(b.dataset.photoStep) < 0 ? i <= 0 : i >= photos.length - 1;
       });
@@ -351,6 +415,13 @@ const items = photos.map((p) => {
       else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(index() - 1); }
     };
 
+    // Texto largo: una línea con "…"; al tocarlo se ve completo
+    const onTitle = (e: MouseEvent) => {
+      const title = (e.target as Element).closest<HTMLElement>('.photoFooter__title');
+      if (!title) return;
+      if (title.classList.contains('is-open') || title.scrollWidth > title.clientWidth + 1) title.classList.toggle('is-open');
+    };
+
     // Compartir: el botón dentro de la foto o el del escritorio (foto visible)
     const onClick = (e: MouseEvent) => {
       const button = (e.target as Element).closest('.share-button');
@@ -362,6 +433,7 @@ const items = photos.map((p) => {
     };
 
     feed.addEventListener('scroll', update, { passive: true });
+    feed.addEventListener('click', onTitle);
     controls.forEach((b) => b.addEventListener('click', onStep));
     document.addEventListener('keydown', onKey);
     document.addEventListener('click', onClick);
@@ -369,6 +441,7 @@ const items = photos.map((p) => {
 
     return () => {
       feed.removeEventListener('scroll', update);
+      feed.removeEventListener('click', onTitle);
       controls.forEach((b) => b.removeEventListener('click', onStep));
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('click', onClick);
