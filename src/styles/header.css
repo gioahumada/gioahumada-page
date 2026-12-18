@@ -5,8 +5,6 @@
   left: 0;
   right: 0;
   z-index: 1000;
-  background: #fff;
-  box-shadow: 0 0.5px 0 var(--color-rule);
   transform: translateY(calc(-100% - 2px));
   transition: transform 0.32s var(--ease-sheet);
   pointer-events: none;
@@ -22,6 +20,27 @@
   align-items: center;
   height: 54px;
   padding: 0 var(--gutter);
+}
+
+/* Desktop: fondo liquid glass (glisse) */
+.nav-container.lg-glass {
+  --lg-glass: color-mix(in srgb, #fff 62%, transparent);
+  --lg-blur: 14px;
+  --lg-filter: saturate(1.6);
+  --lg-edge: transparent;
+  --lg-drop: transparent;
+  border-radius: 0;
+  box-shadow: 0 0.5px 0 var(--color-rule);
+}
+
+/* Mobile: blanco sólido, sin transparencias */
+@media (max-width: 768px) {
+  .nav-container.lg-glass {
+    background-color: #fff;
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .brand {

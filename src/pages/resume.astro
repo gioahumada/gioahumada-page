@@ -16,13 +16,21 @@ const jsonLd = {
   sameAs: profile.contact.flat().map((l) => l.url).filter((u): u is string => !!u && u.startsWith('http') && u !== profile.site),
 };
 
-// Anchos de las líneas de la hoja ilustrativa (sin datos reales)
-const blocks = [
-  [92, 84, 88, 60],
-  [70, 90, 82],
-  [86, 78, 64],
-  [90, 72],
-];
+// Patrón Truchet en blanco y negro: cada celda tiene dos arcos en esquinas
+// opuestas y una orientación pseudoaleatoria con semilla fija (siempre igual).
+const COLS = 10;
+const ROWS = 13;
+const T = 60;
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const tiles = Array.from({ length: COLS * ROWS }, (_, i) => {
+  const x = (i % COLS) * T;
+  const y = Math.floor(i / COLS) * T;
+  const h = T / 2;
+  return rand() < 0.5
+    ? `M${x + h} ${y}A${h} ${h} 0 0 1 ${x} ${y + h}M${x + T} ${y + h}A${h} ${h} 0 0 0 ${x + h} ${y + T}`
+    : `M${x + h} ${y}A${h} ${h} 0 0 0 ${x + T} ${y + h}M${x} ${y + h}A${h} ${h} 0 0 1 ${x + h} ${y + T}`;
+}).join('');
 ---
 
 <Layout title="Résumé - Giovanni Ahumada" description="Descarga mi CV en versión visual o en versión compatible con sistemas ATS." pageKey="resume">
@@ -47,23 +55,12 @@ const blocks = [
         <SocialLinks client:idle />
       </div>
 
-      <!-- Hoja ilustrativa en caja: invita a descargar, no muestra el contenido -->
+      <!-- Patrón decorativo en caja -->
       <div class="resume-stage pane" aria-hidden="true">
-        <div class="paper">
-          <div class="paper-head">
-            <img src="/logo.webp" alt="" width="56" height="56" />
-            <div>
-              <p class="paper-name">Giovanni Ahumada</p>
-              <span class="bar" style="width:46%"></span>
-            </div>
-          </div>
-          {blocks.map((lines) => (
-            <div class="paper-block">
-              <span class="bar bar--title"></span>
-              {lines.map((w) => <span class="bar" style={`width:${w}%`}></span>)}
-            </div>
-          ))}
-        </div>
+        <svg class="resume-pattern" viewBox={`0 0 ${COLS * T} ${ROWS * T}`} preserveAspectRatio="xMidYMid slice">
+          <rect width="100%" height="100%" fill="#fff" />
+          <path d={tiles} fill="none" stroke="#111" stroke-width="13" stroke-linecap="butt" />
+        </svg>
       </div>
     </div>
   </main>
@@ -217,80 +214,21 @@ const blocks = [
     color: var(--color-ink);
   }
 
-  /* ── Hoja ilustrativa ─────────────────────────────────────────── */
+  /* ── Patrón decorativo ──────────────────────────────────────────── */
   .resume-stage {
-    display: grid;
-    place-items: center;
+    position: relative;
     min-height: min(calc(100svh - 2 * var(--gutter)), 52rem);
-    padding: clamp(2rem, 5vw, 4.5rem);
-    background-color: var(--pane);
-    background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 16%, transparent) 1px, transparent 1.4px);
-    background-size: 18px 18px;
-  }
-
-  .paper {
-    width: min(100%, 25rem);
-    aspect-ratio: 1 / 1.414;
-    display: flex;
-    flex-direction: column;
-    gap: 9%;
-    padding: 9% 8%;
-    border-radius: 10px;
+    padding: 0;
     background: #fff;
-    transform: rotate(-3deg);
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent),
-      0 30px 60px -20px rgb(0 0 0 / 0.3),
-      0 12px 24px -12px rgb(0 0 0 / 0.18);
-    transition: transform 0.8s var(--ease-out);
+    box-shadow: var(--pane-edge);
   }
 
-  .resume-stage:hover .paper {
-    transform: rotate(0deg) translateY(-6px);
-  }
-
-  .paper-head {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-  }
-
-  .paper-head img {
-    width: 3.25rem;
-    height: 3.25rem;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
-  .paper-head > div {
-    flex: 1;
-    display: grid;
-    gap: 0.45rem;
-  }
-
-  .paper-name {
-    font-size: 1.15rem;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-  }
-
-  .paper-block {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  .bar {
+  .resume-pattern {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     display: block;
-    height: 6px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--color-ink) 9%, transparent);
-  }
-
-  .bar--title {
-    width: 34%;
-    height: 8px;
-    margin-bottom: 0.2rem;
-    background: color-mix(in srgb, var(--color-ink) 22%, transparent);
   }
 
   @media (max-width: 900px) {

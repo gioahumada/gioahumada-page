@@ -22,9 +22,9 @@ const years = Object.keys(projectsByYear).map(Number).sort((a, b) => b - a);
 const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZone: 'UTC' });
 ---
 
-<section class="projects" id="proyectos" aria-labelledby="proyectos-title">
+<section class="projects" id="proyectos" aria-labelledby="proyectos-title" data-header-trigger>
   <header class="projects-intro">
-    <h2 id="proyectos-title" class="statement">Proyectos<span class="muted">.</span></h2>
+    <h2 id="proyectos-title" class="statement">Proyectos</h2>
   </header>
 
   {featured.map((project, i) => (

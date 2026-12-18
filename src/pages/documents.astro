@@ -12,7 +12,7 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', year: '
 <Layout title="Documentos" description="Documentos y guías sobre programación, tecnología y otros temas que he preparado para compartir." pageKey="documents">
   <main class="panes docs">
     <header class="docs-intro">
-      <h1 class="statement">Documentos<span class="muted">.</span></h1>
+      <h1 class="statement">Documentos</h1>
       <p class="lede">
         <span class="ink">En esta sección encontrarás documentos y guías que he creado para compartir conocimiento y experiencias.</span>{' '}
         ¡Espero que te sean de utilidad!
@@ -48,15 +48,12 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', year: '
 
 .docs-intro {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--col-gap);
-  align-items: end;
-  padding-block: clamp(4rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem);
+  gap: 1rem;
+  padding-block: clamp(4rem, 8vw, 7rem) clamp(1rem, 3vw, 2rem);
 }
 
 .docs-intro .lede {
   max-width: 34ch;
-  justify-self: end;
 }
 
 .doc {
@@ -122,17 +119,12 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', year: '
   width: min(100%, 22rem);
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  border-radius: 10px;
-  transform: rotate(-3deg);
+  object-position: top;
+  border-radius: 6px;
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.4),
-    0 30px 60px -20px rgb(0 0 0 / 0.45),
-    0 12px 24px -12px rgb(0 0 0 / 0.25);
-  transition: transform 0.8s var(--ease-out);
-}
-
-.doc-stage:hover .doc-cover {
-  transform: rotate(0deg) translateY(-6px);
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent),
+    0 24px 48px -20px rgb(0 0 0 / 0.3),
+    0 10px 20px -12px rgb(0 0 0 / 0.18);
 }
 
 @media (max-width: 900px) {
@@ -140,10 +132,6 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', year: '
   .doc,
   .doc--flip {
     grid-template-columns: 1fr;
-  }
-
-  .docs-intro .lede {
-    justify-self: start;
   }
 
   .doc {
@@ -157,6 +145,18 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', year: '
 
   .doc-date {
     margin-bottom: 0;
+  }
+
+  .doc-stage {
+    padding: 2rem 1.5rem;
+  }
+
+  .doc-cover {
+    width: min(70%, 16rem);
+  }
+
+  .doc-copy {
+    padding-block: 0.5rem 0;
   }
 }
 </style>
