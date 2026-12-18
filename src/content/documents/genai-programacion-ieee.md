@@ -3,7 +3,7 @@ title: "IA Generativa para aprender a programar"
 description: "Publicación en IEEE ICA-ACCA 2024 sobre la efectividad de la IA generativa en la enseñanza de programación"
 date: 2024-12-01
 tags: ["Publicación", "IEEE", "IA Generativa"]
-image: "/documents-img/genai-programming-ieee.webp"
+image: "/documents-img/paper-genai-ieee-2024.webp"
 ---
 
 **Effectiveness of Generative Artificial Intelligence in learning programming to higher education students.** Mellado, R., Cubillos, C. y Ahumada, G. 2024 IEEE International Conference on Automation/XXVI Congress of the Chilean Association of Automatic Control (ICA-ACCA).
