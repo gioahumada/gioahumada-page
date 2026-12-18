@@ -7,26 +7,21 @@ const documents = await getCollection('documents');
 documents.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-const backdrops = [
-  'linear-gradient(200deg, #99f6e4 0%, #93c5fd 45%, #c7d2fe 75%, #fbcfe8 100%)',
-  'linear-gradient(160deg, #a5b4fc 0%, #c4b5fd 38%, #f0abfc 68%, #fb923c 100%)',
-  'linear-gradient(150deg, #fde68a 0%, #fca5a5 45%, #f0abfc 100%)',
-];
 ---
 
 <Layout title="Documentos" description="Documentos y guías sobre programación, tecnología y otros temas que he preparado para compartir." pageKey="documents">
   <main class="panes docs">
-    <header class="docs-intro pane">
+    <header class="docs-intro">
       <h1 class="statement">Documentos<span class="muted">.</span></h1>
       <p class="lede">
-        <span class="ink">Guías y apuntes para compartir lo que aprendo.</span>{' '}
-        Documentos que he creado sobre programación y tecnología. ¡Espero que te sean de utilidad!
+        <span class="ink">En esta sección encontrarás documentos y guías que he creado para compartir conocimiento y experiencias.</span>{' '}
+        ¡Espero que te sean de utilidad!
       </p>
     </header>
 
     {documents.map((document, i) => (
       <article class:list={['doc', { 'doc--flip': i % 2 === 1 }]} data-reveal>
-        <a href={`/documents/${document.id}`} class="doc-copy pane">
+        <a href={`/documents/${document.id}`} class="doc-copy">
           <p class="caption doc-date">{monthFormatter.format(document.data.date)}</p>
           <h2 class="doc-title">{document.data.title}</h2>
           <p class="lede">{document.data.description}.</p>
@@ -36,7 +31,7 @@ const backdrops = [
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
           </span>
         </a>
-        <a href={`/documents/${document.id}`} class="doc-stage pane" style={`--backdrop:${backdrops[i % backdrops.length]}`} tabindex="-1" aria-hidden="true">
+        <a href={`/documents/${document.id}`} class="doc-stage pane" tabindex="-1" aria-hidden="true">
           {document.data.image && <img src={document.data.image} alt="" class="doc-cover" loading={i === 0 ? 'eager' : 'lazy'} />}
         </a>
       </article>
@@ -49,6 +44,11 @@ const backdrops = [
   display: grid;
   gap: var(--pane-gap);
   padding-inline: var(--pane-gap);
+}
+
+.docs-intro,
+.doc-copy {
+  padding-inline: var(--pane-inset);
 }
 
 .docs-intro {
@@ -82,15 +82,16 @@ const backdrops = [
 .doc-copy {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
   align-items: flex-start;
   gap: 1rem;
+  padding-block: 2rem;
   color: inherit;
   text-decoration: none !important;
 }
 
 .doc-date {
-  margin-bottom: auto;
+  margin-bottom: 0.25rem;
 }
 
 .doc-title {
@@ -118,7 +119,8 @@ const backdrops = [
   display: grid;
   place-items: center;
   padding: clamp(2rem, 5vw, 4.5rem);
-  background: var(--backdrop);
+  background: #fff;
+  box-shadow: var(--pane-edge);
 }
 
 .doc-cover {

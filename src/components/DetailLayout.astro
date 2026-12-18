@@ -1,7 +1,7 @@
 ---
 /**
- * Layout de detalle en paneles: columna izquierda fija con la info (texto),
- * columna derecha con el escenario (media) y el contenido.
+ * Layout de detalle: info sin caja a la izquierda (fija al hacer scroll),
+ * media a sangre en panel + contenido a la derecha.
  */
 import TagList from './TagList.astro';
 
@@ -12,34 +12,23 @@ interface Props {
   tags: string[];
   back: { href: string; label: string };
   link?: string;
-  /** Clave para elegir el degradado del escenario */
-  seed?: string;
 }
 
-const { title, description, date, tags, back, link, seed = title } = Astro.props;
+const { title, description, date, tags, back, link } = Astro.props;
 
 const formattedDate = new Intl.DateTimeFormat('es-CL', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(date);
-
-const backdrops = [
-  'linear-gradient(160deg, #a5b4fc 0%, #c4b5fd 38%, #f0abfc 68%, #fb923c 100%)',
-  'linear-gradient(200deg, #99f6e4 0%, #93c5fd 45%, #c7d2fe 75%, #fbcfe8 100%)',
-  'linear-gradient(150deg, #fde68a 0%, #fca5a5 45%, #f0abfc 100%)',
-  'linear-gradient(170deg, #bbf7d0 0%, #a5f3fc 50%, #c4b5fd 100%)',
-];
-const hash = [...seed].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-const backdrop = backdrops[hash % backdrops.length];
 const hasStage = Astro.slots.has('stage');
 ---
 
 <main class="panes detail">
-  <aside class="detail-aside pane">
-    <a href={back.href} class="detail-back caption">
+  <aside class="detail-aside">
+    <a href={back.href} class="detail-back">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4" /></svg>
       {back.label}
     </a>
-    <time class="caption" datetime={date.toISOString()}>{formattedDate}</time>
     <h1 class="display detail-title">{title}</h1>
     {description && <p class="lede detail-desc">{description}.</p>}
+    <time class="caption" datetime={date.toISOString()}>{formattedDate}</time>
     {tags.length > 0 && <TagList tags={tags} />}
     {link && (
       <a href={link} target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--md">
@@ -51,11 +40,9 @@ const hasStage = Astro.slots.has('stage');
 
   <div class="detail-main">
     {hasStage && (
-      <div class="detail-stage pane" style={`--backdrop:${backdrop}`}>
-        <div class="detail-frame"><slot name="stage" /></div>
-      </div>
+      <div class="detail-stage"><slot name="stage" /></div>
     )}
-    <div class="detail-body pane">
+    <div class="detail-body">
       <slot />
     </div>
   </div>
@@ -65,38 +52,33 @@ const hasStage = Astro.slots.has('stage');
 .detail {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: var(--pane-gap);
-  padding-inline: var(--pane-gap);
+  gap: var(--pane-gap) var(--pane-inset);
+  padding: 1.5rem calc(var(--pane-gap) + var(--pane-inset)) 0;
   align-items: start;
 }
 
 .detail-aside {
   position: sticky;
-  top: 5.25rem;
+  top: 5.5rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 1rem;
-  min-height: min(calc(100svh - 6rem), 44rem);
-  padding-block: 2rem var(--pane-inset);
 }
 
 .detail-back {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  margin-bottom: auto;
-  padding: 0.25rem 0.7rem 0.25rem 0.55rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  margin-bottom: 0.75rem;
+  font-size: var(--text-sm);
   color: var(--color-muted);
   text-decoration: none !important;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition: color 0.2s ease;
 }
 
 .detail-back:hover {
   color: var(--color-ink);
-  background: color-mix(in srgb, var(--color-ink) 9%, transparent);
 }
 
 .detail-back svg {
@@ -104,12 +86,7 @@ const hasStage = Astro.slots.has('stage');
   height: 14px;
 }
 
-.detail-aside time {
-  margin-top: 3rem;
-}
-
 .detail-title {
-  margin-top: -0.5rem;
   text-wrap: balance;
 }
 
@@ -124,54 +101,35 @@ const hasStage = Astro.slots.has('stage');
 
 .detail-main {
   display: grid;
-  gap: var(--pane-gap);
+  gap: clamp(2.5rem, 5vw, 4rem);
   min-width: 0;
 }
 
+/* Media a sangre: llena todo el panel */
 .detail-stage {
-  display: grid;
-  place-items: center;
-  padding: clamp(1.5rem, 5vw, 4.5rem);
-  background: var(--backdrop);
-  isolation: isolate;
-}
-
-.detail-frame {
-  width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: calc(var(--pane-radius) - 2px);
+  border-radius: var(--pane-radius);
   overflow: hidden;
   background: #000;
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.35),
-    0 30px 60px -20px rgb(0 0 0 / 0.45),
-    0 12px 24px -12px rgb(0 0 0 / 0.25);
+  box-shadow: var(--pane-edge);
 }
 
-.detail-frame :global(img),
-.detail-frame :global(video) {
+.detail-stage :global(img),
+.detail-stage :global(video) {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.detail-body {
-  padding-block: clamp(2.5rem, 5vw, 4.5rem);
-}
-
 @media (max-width: 900px) {
   .detail {
     grid-template-columns: 1fr;
+    padding-inline: calc(var(--pane-gap) + 1rem);
   }
 
   .detail-aside {
     position: static;
-    min-height: 0;
-  }
-
-  .detail-aside time {
-    margin-top: 1.5rem;
   }
 }
 </style>

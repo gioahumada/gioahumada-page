@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 
 interface Props {
-  /** Cuántos proyectos recientes se muestran como paneles grandes */
+  /** Cuántos proyectos recientes se muestran grandes */
   highlights?: number;
 }
 const { highlights = 2 } = Astro.props;
@@ -19,42 +19,36 @@ for (const project of rest) {
   (projectsByYear[year] ??= []).push(project);
 }
 const years = Object.keys(projectsByYear).map(Number).sort((a, b) => b - a);
-const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-const shortMonth = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZone: 'UTC' });
+const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZone: 'UTC' });
 
-// Fondos degradados para las tarjetas destacadas
-const backdrops = [
-  'linear-gradient(160deg, #a5b4fc 0%, #c4b5fd 38%, #f0abfc 68%, #fb923c 100%)',
-  'linear-gradient(200deg, #99f6e4 0%, #93c5fd 45%, #c7d2fe 75%, #fbcfe8 100%)',
-  'linear-gradient(150deg, #fde68a 0%, #fca5a5 45%, #f0abfc 100%)',
-];
+// Tecnologías más usadas (resumen bajo el título)
+const tagCount = new Map<string, number>();
+for (const p of projects) for (const t of p.data.tags) tagCount.set(t, (tagCount.get(t) ?? 0) + 1);
+const topTags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t]) => t);
 ---
 
 <section class="projects" id="proyectos" aria-labelledby="proyectos-title">
-  <header class="projects-intro pane">
+  <header class="projects-intro">
     <h2 id="proyectos-title" class="statement">Proyectos<span class="muted">.</span></h2>
-    <p class="lede">
-      <span class="ink">{projects.length} proyectos, de la idea al deploy.</span>{' '}
-      Apps móviles, plataformas web y herramientas que he construido en la universidad, en equipo y por mi cuenta.
-    </p>
+    <ul class="intro-tags" aria-label="Tecnologías frecuentes">
+      {topTags.map((t, i) => <li class:list={['pill', { 'pill--solid': i === 0 }]}>{t}</li>)}
+    </ul>
   </header>
 
   {featured.map((project, i) => (
     <article class:list={['feature', { 'feature--flip': i % 2 === 1 }]} data-reveal>
-      <a href={`/${project.id}`} class="feature-copy pane">
-        <p class="caption feature-date">{monthFormatter.format(project.data.date)}</p>
-        <h3 class="feature-title">{project.data.title}</h3>
-        <p class="lede">{project.data.description}.</p>
+      <div class="feature-copy">
+        <h3 class="feature-title"><a href={`/${project.id}`}>{project.data.title}</a></h3>
         <ul class="feature-tags" aria-label="Tecnologías">
           {project.data.tags.map((tag) => <li class="pill">{tag}</li>)}
         </ul>
-        <span class="btn btn--secondary feature-more">
+        <a href={`/${project.id}`} class="btn btn--secondary feature-more">
           Ver proyecto
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
-        </span>
-      </a>
-      <a href={`/${project.id}`} class:list={['feature-stage pane', 'project-card', { 'project-card--image': project.data.media.type !== 'video' }]} style={`--backdrop:${backdrops[i % backdrops.length]}`} tabindex="-1" aria-hidden="true">
-        <div class="feature-frame project-media">
+        </a>
+      </div>
+      <a href={`/${project.id}`} class:list={['feature-stage', 'project-card', { 'project-card--image': project.data.media.type !== 'video' }]} tabindex="-1" aria-hidden="true">
+        <div class="project-media feature-media">
           {project.data.media.type === 'video' ? (
             <>
               <img src={project.data.media.thumbnail} alt="" class="thumbnail" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
@@ -70,13 +64,10 @@ const backdrops = [
     </article>
   ))}
 
-  <div class="archive pane">
+  <div class="archive">
     {years.map((year) => (
       <section class="archive-year" aria-labelledby={`projects-${year}`}>
-        <div class="archive-label">
-          <h3 class="archive-heading" id={`projects-${year}`}>{year}</h3>
-          <p class="caption">{projectsByYear[year].length} {projectsByYear[year].length === 1 ? 'proyecto' : 'proyectos'}</p>
-        </div>
+        <h3 class="archive-heading" id={`projects-${year}`}>{year}</h3>
         <div class="projects-grid">
           {projectsByYear[year].map((project) => (
             <article class:list={['project-card', { 'project-card--image': project.data.media.type !== 'video' }]} data-reveal>
@@ -94,10 +85,11 @@ const backdrops = [
                   )}
                 </div>
                 <div class="project-content">
-                  <p class="project-text">
-                    <span class="ink">{project.data.title}.</span>{' '}{project.data.description}.
+                  <h4>{project.data.title}</h4>
+                  <p class="project-month">
+                    <span class="month-dash" aria-hidden="true">–</span>
+                    {monthFormatter.format(project.data.date)}
                   </p>
-                  <p class="project-month caption">{shortMonth.format(project.data.date)}</p>
                 </div>
               </a>
             </article>
@@ -115,26 +107,38 @@ const backdrops = [
   scroll-margin-top: 5rem;
 }
 
-/* ── Intro ──────────────────────────────────────────────────────────── */
+/* Todo el texto alineado a la misma columna que el hero */
+.projects-intro,
+.feature-copy,
+.archive {
+  padding-inline: var(--pane-inset);
+}
+
+/* ── Intro (sin caja) ───────────────────────────────────────────────── */
 .projects-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--pane-inset);
-  align-items: end;
-  padding-block: clamp(3rem, 6vw, 5.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem 3rem;
+  padding-block: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 3vw, 2.5rem);
 }
 
-.projects-intro .lede {
-  max-width: 34ch;
-  justify-self: end;
+.intro-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  max-width: 36rem;
+  list-style: none;
 }
 
-/* ── Destacados: texto izquierda, escenario derecha ─────────────────── */
+/* ── Destacados: texto libre + media que llena el panel ─────────────── */
 .feature {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: var(--pane-gap);
-  min-height: clamp(28rem, 52vw, 44rem);
+  align-items: center;
 }
 
 .feature--flip {
@@ -148,14 +152,9 @@ const backdrops = [
 .feature-copy {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: 1rem;
-  color: inherit;
-  text-decoration: none !important;
-}
-
-.feature-date {
-  margin-bottom: auto;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding-block: 2rem;
 }
 
 .feature-title {
@@ -164,8 +163,9 @@ const backdrops = [
   letter-spacing: -0.04em;
 }
 
-.feature-copy .lede {
-  max-width: 28ch;
+.feature-title a {
+  color: inherit;
+  text-decoration: none !important;
 }
 
 .feature-tags {
@@ -176,79 +176,45 @@ const backdrops = [
 }
 
 .feature-more {
-  align-self: flex-start;
   margin-top: 0.5rem;
   font-size: var(--text-body);
 }
 
-.feature-copy:hover .feature-more {
-  background: color-mix(in srgb, var(--color-ink) 9%, transparent);
-  color: var(--color-ink) !important;
-}
-
 .feature-stage {
-  display: grid;
-  place-items: center;
-  padding: clamp(1.5rem, 5vw, 4.5rem);
-  background: var(--backdrop);
-  isolation: isolate;
+  display: block;
 }
 
-/* Grano suave sobre el degradado */
-.feature-stage::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-  opacity: 0.5;
+.feature-media {
+  border-radius: var(--pane-radius) !important;
 }
 
-.feature-frame {
-  width: 100%;
-  border-radius: calc(var(--pane-radius) - 2px);
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.35),
-    0 30px 60px -20px rgb(0 0 0 / 0.45),
-    0 12px 24px -12px rgb(0 0 0 / 0.25);
-  transition: transform 0.8s var(--ease-out);
-}
-
-.feature-stage:hover .feature-frame {
-  transform: translateY(-6px) scale(1.01);
-}
-
-/* ── Archivo por año ────────────────────────────────────────────────── */
+/* ── Archivo por año (sin caja, el año va por fuera) ────────────────── */
 .archive {
   display: grid;
-  gap: clamp(3rem, 6vw, 5rem);
-  padding-block: clamp(3rem, 6vw, 5.5rem);
+  gap: clamp(3.5rem, 6vw, 5rem);
+  padding-block: clamp(4rem, 7vw, 6rem) 0;
 }
 
 .archive-year {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-  gap: var(--pane-inset);
+  gap: 2rem var(--pane-inset);
   align-items: start;
 }
 
-.archive-label {
-  position: sticky;
-  top: 6rem;
-}
-
 .archive-heading {
-  margin-bottom: 0.5rem;
+  position: sticky;
+  top: 5.5rem;
   font-size: var(--statement);
   line-height: 1;
   letter-spacing: -0.05em;
+  color: var(--color-ink);
 }
 
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 2vw, 1.5rem);
+  gap: clamp(1.5rem, 3vw, 2.25rem) clamp(1rem, 2vw, 1.5rem);
 }
 
 .project-link {
@@ -276,23 +242,29 @@ const backdrops = [
 }
 
 .project-content {
-  padding-top: 0.85rem;
+  padding-top: 0.75rem;
 }
 
-.project-text {
+.project-content h4 {
   font-size: var(--text-body);
-  line-height: 1.3;
-  color: var(--color-muted);
-  text-wrap: pretty;
-}
-
-.project-text .ink {
-  color: var(--color-ink);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
 .project-month {
-  margin-top: 0.3rem;
+  margin-top: 0.15rem;
+  color: var(--color-muted);
   text-transform: capitalize;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+}
+
+.month-dash {
+  margin-right: 0.15rem;
+  color: var(--color-soft);
+  font-size: 1.25em;
+  font-weight: 300;
 }
 
 /* Brillo estilo Apple en tarjetas con imagen (se mantiene) */
@@ -334,35 +306,24 @@ const backdrops = [
 
 /* ── Responsive ─────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  .projects-intro,
   .feature,
   .feature--flip,
   .archive-year {
     grid-template-columns: 1fr;
   }
 
-  .projects-intro .lede {
-    justify-self: start;
-  }
-
-  .feature {
-    min-height: 0;
-  }
-
   .feature-copy,
   .feature--flip .feature-copy {
     order: 2;
+    padding-block: 1rem 2.5rem;
   }
 
-  .feature-date {
-    margin-bottom: 0;
+  .intro-tags {
+    justify-content: flex-start;
   }
 
-  .archive-label {
+  .archive-heading {
     position: static;
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
   }
 }
 </style>

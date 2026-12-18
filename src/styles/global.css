@@ -98,7 +98,8 @@ body {
   background: var(--color-paper);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "ss01", "cv11";
+  font-optical-sizing: auto;
+  font-feature-settings: "cv11";
 }
 
 h1,
