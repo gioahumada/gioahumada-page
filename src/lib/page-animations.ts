@@ -14,10 +14,10 @@ export type PageAnimationConfig = {
 };
 
 export const ANIMATION_DEFAULTS = {
-  duration: 1.2,
-  easing: [0.16, 1, 0.3, 1] as [number, number, number, number],
-  blur: "10px",
-  translateY: "30px",
+  duration: 0.8,
+  easing: [0.22, 1, 0.36, 1] as [number, number, number, number],
+  blur: "4px",
+  translateY: "14px",
 } as const;
 
 export const PAGE_ANIMATIONS: Record<string, PageAnimationConfig> = {
@@ -26,17 +26,13 @@ export const PAGE_ANIMATIONS: Record<string, PageAnimationConfig> = {
   },
   home: {
     targets: [
-      { selector: ".quote-container", delay: 0 },
-      { selector: ".bento-wrapper", delay: 0.2 },
-      { selector: ".section-divider", delay: 0.3 },
-      { selector: ".project-card:not(.project-card--lcp)", stagger: { each: 0.05, start: 0 } },
-      { selector: ".repo-link-container", delay: 0.4 },
+      { selector: ".hero-pitch > *", stagger: { each: 0.06, start: 0 } },
+      { selector: ".hero-stage", delay: 0.15 },
     ],
   },
   documents: {
     targets: [
-      { selector: ".quote-container", delay: 0 },
-      { selector: ".document-card", stagger: { each: 0.15, start: 0.2 } },
+      { selector: ".docs-intro > *", stagger: { each: 0.06, start: 0 } },
     ],
   },
   resume: {
@@ -55,16 +51,14 @@ export const PAGE_ANIMATIONS: Record<string, PageAnimationConfig> = {
   },
   projectDetail: {
     targets: [
-      { selector: ".project-header", delay: 0 },
-      { selector: ".project-description", delay: 0.2 },
-      { selector: ".content", delay: 0.35 },
-      { selector: ".project-link", delay: 0.5 },
+      { selector: ".detail-aside > *", stagger: { each: 0.06, start: 0 } },
+      { selector: ".detail-stage", delay: 0.15 },
     ],
   },
   documentDetail: {
     targets: [
-      { selector: ".document-header", delay: 0 },
-      { selector: ".content", delay: 0.2 },
+      { selector: ".detail-aside > *", stagger: { each: 0.06, start: 0 } },
+      { selector: ".detail-body", delay: 0.15 },
     ],
   },
 };

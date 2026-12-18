@@ -1,15 +1,29 @@
 ---
 import '../styles/footer.css';
+import { profile } from '../data/resume';
 ---
 <footer class="footer">
-  <div class="footer-container">
-    <div class="copyright">
-      © 2023 — {new Date().getFullYear()} <a href="https://github.com/gioahumada">gioahumada.</a> Todos los derechos reservados.
+  <section class="footer-cta">
+    <img src="/logo.webp" alt="" class="footer-logo" width="72" height="72" loading="lazy" />
+    <p class="footer-title">¿Construimos algo juntos?</p>
+    <div class="footer-actions">
+      <a href="{`mailto:${profile.email}`}" class="btn btn--secondary">Escríbeme</a>
+      <a href="/resume" class="btn btn--primary">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v11M3 8.5 8 13.5l5-5" /></svg>
+        Résumé
+      </a>
     </div>
-    <div class="social-links">
-      <a href="https://x.com/Rockjaj" class="social-link">𝕏</a>
-      <a href="https://www.instagram.com/gio.ahumada1/" class="social-link">Instagram</a>
-      <a href="https://www.linkedin.com/in/gioahumada/" class="social-link">LinkedIn</a>
-    </div>
+  </section>
+
+  <div class="footer-bar">
+    <a href="/" class="footer-wordmark">gioahumada</a>
+    <span class="footer-rule" aria-hidden="true"></span>
+    <nav class="footer-links mono" aria-label="Redes">
+      <a href="https://github.com/gioahumada">GitHub</a>
+      <a href="https://www.linkedin.com/in/gioahumada/">LinkedIn</a>
+      <a href="https://www.instagram.com/gio.ahumada1/">Instagram</a>
+      <a href="https://x.com/Rockjaj">@Rockjaj</a>
+      <span>© {new Date().getFullYear()}</span>
+    </nav>
   </div>
-</footer> 
+</footer>

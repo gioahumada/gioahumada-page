@@ -1,88 +1,287 @@
 ---
+import { getCollection } from 'astro:content';
+import { siGithub, siInstagram, siX } from 'simple-icons';
 import Layout from '../layouts/Layout.astro';
 import BentoGrid from '../components/BentoGrid.astro';
 import ProjectList from '../components/ProjectList.astro';
-import IntroQuote from '../components/IntroQuote.astro';
-import AvatarStack from '../components/AvatarStack.astro';
+
+const projects = await getCollection('projects');
+const firstYear = Math.min(...projects.map((p) => p.data.date.getUTCFullYear()));
+const tagCount = new Map<string, number>();
+for (const p of projects) for (const t of p.data.tags) tagCount.set(t, (tagCount.get(t) ?? 0) + 1);
+const topTags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([t]) => t);
+const otherTags = [...tagCount.keys()].filter((t) => !topTags.includes(t)).slice(0, 6);
+
+const socials = [
+  { href: 'https://github.com/gioahumada', label: 'GitHub', icon: siGithub.path },
+  { href: 'https://x.com/Rockjaj', label: 'X', icon: siX.path },
+  { href: 'https://www.instagram.com/gio.ahumada1/', label: 'Instagram', icon: siInstagram.path },
+];
+const linkedin = 'M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z';
 ---
 
 <Layout title="Giovanni Ahumada" description="Estudiante de Ingeniería Informática en la PUCV. Explora mis proyectos de software, desarrollo web y tecnología." pageKey="home">
-  <main>
-    <IntroQuote>
-      Hola, soy Giovanni Ahumada<AvatarStack inline size="1.15em" people={[{ name: 'Giovanni Ahumada', src: '/logos/foto.png', href: '/resume' }]} />, estudiante de Ingeniería Informática en la Pontificia Universidad Catolica de Valparaiso. Me apasiona la tecnología y la programación, y estoy comprometido a aprender y crecer en este campo.
-    </IntroQuote>
+  <main class="panes home">
+    <!-- Hero: texto a la izquierda, proyectos en plano inclinado a la derecha -->
+    <section class="hero">
+      <div class="hero-pitch pane">
+        <img src="/logo.webp" alt="" class="hero-icon" width="96" height="96" />
+        <h1 class="display hero-title">
+          Hola, soy Giovanni.{' '}
+          <span class="muted">Construyo software, de la idea al deploy.</span>
+        </h1>
+        <div class="hero-cta">
+          <a href="#proyectos" class="btn btn--primary">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v11M3 8.5 8 13.5l5-5" /></svg>
+            Proyectos
+          </a>
+          <a href="/resume" class="btn btn--secondary">Résumé</a>
+        </div>
+        <ul class="hero-socials" aria-label="Redes sociales">
+          {socials.map(({ href, label, icon }) => (
+            <li><a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg></a></li>
+          ))}
+          <li><a href="https://www.linkedin.com/in/gioahumada/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={linkedin} /></svg></a></li>
+        </ul>
+      </div>
 
-    <div class="bento-wrapper">
-      <BentoGrid />
-    </div>
+      <div class="hero-stage pane" aria-hidden="true">
+        <BentoGrid tilt />
+        <div class="hero-glow"></div>
+      </div>
+    </section>
 
-    <div class="section-divider">
-      <h2>Proyectos</h2>
-    </div>
+    <!-- Declaración + stack, en dos tonos -->
+    <section class="about">
+      <div class="about-copy pane" data-reveal>
+        <p class="lede about-lede">
+          <span class="ink">Estudiante de Ingeniería Informática en la Pontificia Universidad Católica de Valparaíso.</span>{' '}
+          Me apasiona la tecnología y la programación, y estoy comprometido a aprender y crecer en este campo.
+        </p>
+        <dl class="stats">
+          <div><dt class="caption">Proyectos</dt><dd>{projects.length}</dd></div>
+          <div><dt class="caption">Desde</dt><dd>{firstYear}</dd></div>
+          <div><dt class="caption">Tecnologías</dt><dd>{tagCount.size}</dd></div>
+        </dl>
+      </div>
+      <div class="about-stack pane" data-reveal>
+        <p class="lede"><span class="ink">Con lo que trabajo.</span>{' '}Las herramientas que más se repiten en mis proyectos.</p>
+        <div class="chip-rows">
+          <div class="chip-row">
+            <span class="caption chip-label">Frecuente</span>
+            <ul>{topTags.map((t, i) => <li class:list={['pill', { 'pill--solid': i === 0 }]}>{t}</li>)}</ul>
+          </div>
+          <div class="chip-row">
+            <span class="caption chip-label">También</span>
+            <ul>{otherTags.map((t) => <li class="pill pill--outline">{t}</li>)}</ul>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <div class="projects-wrapper">
-      <ProjectList />
-    </div>
+    <ProjectList />
 
-    <div class="repo-link-container">
-      <br>
-      <p>¿Interesado en ver cómo está construida esta página? Revisa el <a href="https://github.com/gioahumada/gioahumada-page" target="_blank" rel="noopener noreferrer">repositorio en GitHub</a>.</p>
-      <br>
-      <br>
-    </div>
+    <aside class="repo-note pane" data-reveal>
+      <p class="caption">
+        ¿Te interesa ver cómo está construida esta página? Revisa el{' '}
+        <a class="inline-pill" href="https://github.com/gioahumada/gioahumada-page" target="_blank" rel="noopener noreferrer"><span class="dot" aria-hidden="true"></span>repositorio</a>{' '}
+        en GitHub.
+      </p>
+    </aside>
   </main>
 </Layout>
 
 <style>
-.section-divider {
-  max-width: 1200px;
-  margin: 4rem auto 2rem;
-  padding: 0 1rem;
-  text-align: left;
+.home {
+  display: grid;
+  gap: var(--pane-gap);
+  padding-inline: var(--pane-gap);
 }
 
-.section-divider h2 {
-  font-size: var(--text-title);
-  line-height: 1.15;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+/* ── Hero ───────────────────────────────────────────────────────────── */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--pane-gap);
+  min-height: min(max(36rem, calc(100svh - 5.5rem)), 54rem);
 }
 
-.repo-link-container {
-  max-width: 800px;
-  margin: 4rem auto 2rem;
-  padding: 0 1rem;
-  text-align: center;
-  font-size: var(--text-base);
+.hero-pitch {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-block: 4rem var(--pane-inset);
 }
 
-.repo-link-container a {
-  color: var(--primary-color);
-  text-decoration: underline;
-  transition: opacity 0.2s ease;
+.hero-icon {
+  width: clamp(4.5rem, 2rem + 2.6vw, 6rem);
+  height: auto;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  filter: drop-shadow(0 12px 22px rgb(0 0 0 / 0.16));
+  transition: transform 2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.repo-link-container a:hover {
-  opacity: 0.8;
+/* El logo gira, como en el header */
+.hero-icon:hover {
+  transform: rotate(360deg);
 }
 
-@media (max-width: 768px) {
-  .section-divider {
-    margin: 3rem auto 1.5rem;
+.hero-title {
+  max-width: 12.5em;
+}
+
+.hero-title .muted {
+  display: block;
+}
+
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.hero-socials {
+  display: flex;
+  gap: 1.1rem;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  list-style: none;
+}
+
+.hero-socials a {
+  display: block;
+  color: var(--color-muted);
+  transition: color 0.2s ease;
+}
+
+.hero-socials a:hover {
+  color: var(--color-ink);
+}
+
+.hero-socials svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.hero-stage {
+  padding: 0;
+  background:
+    radial-gradient(120% 80% at 85% 110%, #fb923c 0%, transparent 55%),
+    radial-gradient(90% 70% at 10% 0%, #a5b4fc 0%, transparent 60%),
+    linear-gradient(170deg, #c7d2fe 0%, #d8b4fe 45%, #f0abfc 75%, #fdba74 100%);
+  isolation: isolate;
+}
+
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.25), transparent 30%, transparent 70%, rgb(0 0 0 / 0.12));
+}
+
+/* ── About ──────────────────────────────────────────────────────────── */
+.about {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pane-gap);
+}
+
+.about-copy,
+.about-stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+.about-lede {
+  font-size: var(--text-normal);
+  max-width: 30ch;
+}
+
+.stats {
+  display: flex;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.stats dd {
+  font-size: var(--text-h1);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  margin-top: 0.35rem;
+}
+
+.chip-rows {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.chip-row {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  align-items: start;
+}
+
+.chip-label {
+  padding-top: 0.4rem;
+  font-size: var(--text-sm);
+}
+
+.chip-row ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+/* ── Nota repo ──────────────────────────────────────────────────────── */
+.repo-note {
+  padding-block: 1.75rem;
+}
+
+.inline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.5rem 0 0.4rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+  color: var(--color-ink);
+  line-height: 1.5;
+  text-decoration: none !important;
+  transition: background-color 0.2s ease;
+}
+
+.inline-pill:hover {
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a855f7;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
   }
-}
 
-@media (max-width: 480px) {
-  .section-divider h2 {
-    font-size: var(--text-title);
+  .hero-pitch {
+    padding-top: 2.5rem;
   }
-}
 
-.opacity-0 {
-  opacity: 0;
-}
+  .hero-stage {
+    min-height: 26rem;
+  }
 
-.translate-y-4 {
-  transform: translateY(20px);
+  .about {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

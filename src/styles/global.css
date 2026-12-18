@@ -1,16 +1,52 @@
 :root {
-  --primary-color: #333;
-  --background-color: #fff;
-  --accent-color: #000;
-  --text-xs: 0.75rem;
-  --text-sm: 0.9375rem;
-  --text-base: 0.9375rem;
-  --text-lg: 0.9375rem;
-  --text-title: 1.5rem;
-  --text-heading: 1rem;
-  --line-height-body: 1.5;
-}
+  /* ── Color (rediseño 2.0) ─────────────────────────── */
+  --color-ink: #181d16;
+  --color-paper: #f5f5f4;
+  --pane: color-mix(in srgb, var(--color-ink) 4%, var(--color-paper));
+  --pane-raised: #fff;
+  --color-muted: color-mix(in oklab, var(--color-ink) 58%, var(--pane));
+  --color-soft: color-mix(in oklab, var(--color-ink) 42%, var(--pane));
+  --color-rule: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  --color-accent: #1465c4;
 
+  /* Alias heredados: el resto del sitio sigue funcionando */
+  --primary-color: var(--color-ink);
+  --background-color: var(--color-paper);
+  --accent-color: var(--color-ink);
+
+  /* ── Paneles ─────────────────────────────────────────────────────────── */
+  --pane-gap: 6px;
+  --pane-radius: 14px;
+  --pane-round: 8px;
+  --pane-inset: clamp(1.5rem, 4.5vw, 65px);
+  --pane-edge:
+    0 0 0 1px color-mix(in oklab, var(--color-ink) 9%, transparent),
+    0 1px 3px #0000000d,
+    0 6px 16px -6px #0000001f;
+  --shadow-lift:
+    0 0 0 0.5px #181d160f, 0 1px 1px -0.5px #181d160d, 0 2px 2px -1px #181d160d,
+    0 4px 4px -2px #181d160d, 0 8px 8px -4px #181d160a, 0 12px 12px -6px #181d1608;
+  --page-max: 1440px;
+
+  /* ── Tipografía fluida ───────────────────────────────────────────────── */
+  --text-xs: 0.8125rem;                                   /* 13px caption */
+  --text-sm: 0.875rem;                                    /* 14px */
+  --text-base: 1rem;                                      /* 16px */
+  --text-normal: min(calc(0.36vw + 1rem), 1.54rem);       /* ≈21px a 1440 */
+  --text-body: calc(var(--text-normal) * 0.82);           /* ≈17px */
+  --text-feature: calc(var(--text-normal) * 0.9);         /* ≈19px */
+  --text-h1: max(calc(var(--text-normal) * 1.3), min(calc(1.5vw + 0.5rem), 2.75rem));
+  --display: clamp(2.1rem, 0.9rem + 1.9vw, 3.5rem);
+  --statement: clamp(2rem, 1.05rem + 2.4vw, 3.4rem);
+  /* compat */
+  --text-lg: var(--text-body);
+  --text-title: var(--text-h1);
+  --text-heading: var(--text-body);
+  --line-height-body: 1.45;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+}
 
 * {
   margin: 0;
@@ -26,6 +62,7 @@
 html {
   scrollbar-gutter: stable;
   scrollbar-width: thin;
+  background: var(--color-paper);
 }
 
 html:not(:has(body[data-page="photos"])) {
@@ -56,29 +93,207 @@ body {
   font-family: var(--font-sans);
   line-height: var(--line-height-body);
   font-size: var(--text-base);
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  background: var(--color-paper);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01", "cv11";
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 400;
+  color: var(--color-ink);
 }
 
 h1 {
-  font-size: var(--text-title);
-  line-height: 1.15;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-size: var(--text-h1);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
 }
 
 h2 {
-  font-size: var(--text-heading);
-  line-height: 1.5;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-size: var(--text-normal);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 
 h3 {
-  font-size: var(--text-heading);
-  line-height: 1.5;
-  font-weight: 500;
+  font-size: var(--text-body);
+  line-height: 1.3;
   letter-spacing: -0.01em;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+/* ── Primitivas compartidas ──────────────────────────────────────────── */
+
+/* Panel redondeado del sistema "bento" */
+.pane {
+  position: relative;
+  background: var(--pane);
+  border-radius: var(--pane-radius);
+  padding: var(--pane-inset);
+  overflow: hidden;
+}
+
+.pane--dark {
+  --color-ink: #ececea;
+  --pane: #191b17;
+  --color-rule: #ececea24;
+  background: var(--pane);
+  color: var(--color-ink);
+}
+
+/* Contenedor de paneles: 6px entre tarjetas y al borde del viewport */
+.panes {
+  display: grid;
+  gap: var(--pane-gap);
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--pane-gap);
+}
+
+/* Párrafo en dos tonos: primera frase en tinta, el resto atenuado */
+.lede {
+  font-size: var(--text-normal);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+
+.lede strong,
+.lede b,
+.lede .ink {
+  font-weight: 400;
+  color: var(--color-ink);
+}
+
+.display {
+  font-size: var(--display);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  font-weight: 400;
+}
+
+.display .muted,
+.statement .muted {
+  color: var(--color-soft);
+}
+
+.statement {
+  font-size: var(--statement);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  font-weight: 400;
+}
+
+.caption {
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+}
+
+/* Botones píldora */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.3em 0.95em;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--text-normal);
+  line-height: 1.5;
+  letter-spacing: -0.027em;
+  font-weight: 500;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-out);
+}
+
+.btn--primary {
+  background: var(--color-ink);
+  color: var(--color-paper) !important;
+}
+
+.btn--primary:hover {
+  background: color-mix(in srgb, var(--color-ink) 86%, var(--color-paper));
+}
+
+.btn--secondary {
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  color: color-mix(in srgb, var(--color-ink) 60%, transparent) !important;
+  font-weight: 400;
+}
+
+.btn--secondary:hover {
+  background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  color: var(--color-ink) !important;
+}
+
+.btn--sm {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  padding: 5px 16px;
+  line-height: 20px;
+  letter-spacing: -0.005em;
+}
+
+.btn svg {
+  width: 0.85em;
+  height: 0.85em;
+  flex: none;
+}
+
+/* Chips */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  line-height: 20px;
+  letter-spacing: -0.005em;
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  color: color-mix(in oklab, var(--color-ink) 72%, var(--pane));
+}
+
+.pill--outline {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+  color: var(--color-muted);
+}
+
+.pill--solid {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* Enlace subrayado tipo "Meet the founding team" */
+.link-underline {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: text-decoration-color 0.2s ease;
+}
+
+.link-underline:hover {
+  text-decoration-color: currentColor;
 }
 
 /* Respect user's reduced motion preference (WCAG 2.3.3) */

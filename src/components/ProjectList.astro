@@ -1,151 +1,301 @@
 ---
 import { getCollection } from 'astro:content';
-const projects = await getCollection('projects');
 
-// Ordenar por fecha
+interface Props {
+  /** Cuántos proyectos recientes se muestran como paneles grandes */
+  highlights?: number;
+}
+const { highlights = 2 } = Astro.props;
+
+const projects = await getCollection('projects');
 projects.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
+const featured = projects.slice(0, highlights);
+const rest = projects.slice(highlights);
+
 const projectsByYear: Record<number, typeof projects> = {};
-for (const project of projects) {
+for (const project of rest) {
   const year = project.data.date.getUTCFullYear();
   (projectsByYear[year] ??= []).push(project);
 }
 const years = Object.keys(projectsByYear).map(Number).sort((a, b) => b - a);
-const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZone: 'UTC' });
+const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const shortMonth = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZone: 'UTC' });
+
+// Fondos degradados para las tarjetas destacadas
+const backdrops = [
+  'linear-gradient(160deg, #a5b4fc 0%, #c4b5fd 38%, #f0abfc 68%, #fb923c 100%)',
+  'linear-gradient(200deg, #99f6e4 0%, #93c5fd 45%, #c7d2fe 75%, #fbcfe8 100%)',
+  'linear-gradient(150deg, #fde68a 0%, #fca5a5 45%, #f0abfc 100%)',
+];
 ---
 
-<section class="projects-container">
-  {years.map((year) => (
-    <section class="project-year-group" aria-labelledby={`projects-${year}`}>
-      <h3 class="project-year-heading" id={`projects-${year}`}>
-        <span class="year-branch" aria-hidden="true"></span>{year}
-      </h3>
-      <div class="projects-grid">
-        {projectsByYear[year].map((project, index) => (
-          <article class:list={["project-card", { "project-card--image": project.data.media.type !== 'video', "project-card--lcp": year === years[0] && index === 0 }]}>
-            <a href={`/${project.id}`} class="project-link">
-              <div class="project-media">
-                {project.data.media.type === 'video' ? (
-                  <>
-                    <img
-                      src={project.data.media.thumbnail}
-                      alt={project.data.title}
-                      class="thumbnail"
-                      loading={year === years[0] && index === 0 ? 'eager' : 'lazy'}
-                      fetchpriority={year === years[0] && index === 0 ? 'high' : 'auto'}
-                    />
-                    <video
-                      class="video-player"
-                      poster={project.data.media.thumbnail}
-                      muted
-                      loop
-                      playsinline
-                      preload="none"
-                    >
-                      <source src={project.data.media.url} type="video/mp4" />
-                    </video>
-                  </>
-                ) : (
-                  <img src={project.data.media.url} alt={project.data.title} loading={year === years[0] && index === 0 ? 'eager' : 'lazy'} fetchpriority={year === years[0] && index === 0 ? 'high' : 'auto'} />
-                )}
-              </div>
-              <div class="project-content">
-                <h4>{project.data.title}</h4>
-                <p class="project-month">
-                  <span class="month-dash" aria-hidden="true">–</span>
-                  {monthFormatter.format(project.data.date)}
-                </p>
-              </div>
-            </a>
-          </article>
-        ))}
-      </div>
-    </section>
+<section class="projects" id="proyectos" aria-labelledby="proyectos-title">
+  <header class="projects-intro pane">
+    <h2 id="proyectos-title" class="statement">Proyectos<span class="muted">.</span></h2>
+    <p class="lede">
+      <span class="ink">{projects.length} proyectos, de la idea al deploy.</span>{' '}
+      Apps móviles, plataformas web y herramientas que he construido en la universidad, en equipo y por mi cuenta.
+    </p>
+  </header>
+
+  {featured.map((project, i) => (
+    <article class:list={['feature', { 'feature--flip': i % 2 === 1 }]} data-reveal>
+      <a href={`/${project.id}`} class="feature-copy pane">
+        <p class="caption feature-date">{monthFormatter.format(project.data.date)}</p>
+        <h3 class="feature-title">{project.data.title}</h3>
+        <p class="lede">{project.data.description}.</p>
+        <ul class="feature-tags" aria-label="Tecnologías">
+          {project.data.tags.map((tag) => <li class="pill">{tag}</li>)}
+        </ul>
+        <span class="btn btn--secondary feature-more">
+          Ver proyecto
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+        </span>
+      </a>
+      <a href={`/${project.id}`} class:list={['feature-stage pane', 'project-card', { 'project-card--image': project.data.media.type !== 'video' }]} style={`--backdrop:${backdrops[i % backdrops.length]}`} tabindex="-1" aria-hidden="true">
+        <div class="feature-frame project-media">
+          {project.data.media.type === 'video' ? (
+            <>
+              <img src={project.data.media.thumbnail} alt="" class="thumbnail" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+              <video class="video-player" poster={project.data.media.thumbnail} muted loop playsinline preload="none">
+                <source src={project.data.media.url} type="video/mp4" />
+              </video>
+            </>
+          ) : (
+            <img src={project.data.media.url} alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+          )}
+        </div>
+      </a>
+    </article>
   ))}
+
+  <div class="archive pane">
+    {years.map((year) => (
+      <section class="archive-year" aria-labelledby={`projects-${year}`}>
+        <div class="archive-label">
+          <h3 class="archive-heading" id={`projects-${year}`}>{year}</h3>
+          <p class="caption">{projectsByYear[year].length} {projectsByYear[year].length === 1 ? 'proyecto' : 'proyectos'}</p>
+        </div>
+        <div class="projects-grid">
+          {projectsByYear[year].map((project) => (
+            <article class:list={['project-card', { 'project-card--image': project.data.media.type !== 'video' }]} data-reveal>
+              <a href={`/${project.id}`} class="project-link">
+                <div class="project-media">
+                  {project.data.media.type === 'video' ? (
+                    <>
+                      <img src={project.data.media.thumbnail} alt={project.data.title} class="thumbnail" loading="lazy" />
+                      <video class="video-player" poster={project.data.media.thumbnail} muted loop playsinline preload="none">
+                        <source src={project.data.media.url} type="video/mp4" />
+                      </video>
+                    </>
+                  ) : (
+                    <img src={project.data.media.url} alt={project.data.title} loading="lazy" />
+                  )}
+                </div>
+                <div class="project-content">
+                  <p class="project-text">
+                    <span class="ink">{project.data.title}.</span>{' '}{project.data.description}.
+                  </p>
+                  <p class="project-month caption">{shortMonth.format(project.data.date)}</p>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
 </section>
 
 <style>
-.projects-container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 1rem auto 4rem;
-  padding: 0 1rem;
+.projects {
+  display: grid;
+  gap: var(--pane-gap);
+  scroll-margin-top: 5rem;
 }
 
-.project-year-group + .project-year-group {
-  margin-top: 2rem;
+/* ── Intro ──────────────────────────────────────────────────────────── */
+.projects-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--pane-inset);
+  align-items: end;
+  padding-block: clamp(3rem, 6vw, 5.5rem);
 }
 
-.project-year-heading {
+.projects-intro .lede {
+  max-width: 34ch;
+  justify-self: end;
+}
+
+/* ── Destacados: texto izquierda, escenario derecha ─────────────────── */
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--pane-gap);
+  min-height: clamp(28rem, 52vw, 44rem);
+}
+
+.feature--flip {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.feature--flip .feature-copy {
+  order: 2;
+}
+
+.feature-copy {
   display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin: 0 0 0.75rem;
-  color: #555;
-  font-size: 1.125rem;
-  font-weight: 400;
-  line-height: 1.2;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1rem;
+  color: inherit;
+  text-decoration: none !important;
 }
 
-.year-branch {
-  position: relative;
-  flex: none;
-  width: 0.45rem;
-  height: 1em;
+.feature-date {
+  margin-bottom: auto;
 }
 
-.year-branch::before,
-.year-branch::after {
+.feature-title {
+  font-size: var(--display);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.feature-copy .lede {
+  max-width: 28ch;
+}
+
+.feature-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+.feature-more {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  font-size: var(--text-body);
+}
+
+.feature-copy:hover .feature-more {
+  background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  color: var(--color-ink) !important;
+}
+
+.feature-stage {
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 5vw, 4.5rem);
+  background: var(--backdrop);
+  isolation: isolate;
+}
+
+/* Grano suave sobre el degradado */
+.feature-stage::before {
   content: '';
   position: absolute;
-  left: 0;
+  inset: 0;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.5;
 }
 
-.year-branch::before {
-  top: 0;
-  height: 50%;
-  border-left: 1px solid #bbb;
+.feature-frame {
+  width: 100%;
+  border-radius: calc(var(--pane-radius) - 2px);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.35),
+    0 30px 60px -20px rgb(0 0 0 / 0.45),
+    0 12px 24px -12px rgb(0 0 0 / 0.25);
+  transition: transform 0.8s var(--ease-out);
 }
 
-.year-branch::after {
-  top: 50%;
-  width: 0.45rem;
-  border-top: 1px solid #bbb;
+.feature-stage:hover .feature-frame {
+  transform: translateY(-6px) scale(1.01);
+}
+
+/* ── Archivo por año ────────────────────────────────────────────────── */
+.archive {
+  display: grid;
+  gap: clamp(3rem, 6vw, 5rem);
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+}
+
+.archive-year {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: var(--pane-inset);
+  align-items: start;
+}
+
+.archive-label {
+  position: sticky;
+  top: 6rem;
+}
+
+.archive-heading {
+  margin-bottom: 0.5rem;
+  font-size: var(--statement);
+  line-height: 1;
+  letter-spacing: -0.05em;
 }
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 2vw, 1.5rem);
 }
 
 .project-link {
-  text-decoration: none;
+  display: block;
+  text-decoration: none !important;
   color: inherit;
 }
 
 .project-media {
   position: relative;
-  padding-top: 56.25%; /* 16:9 Aspect Ratio */
-  border-radius: 0.75rem;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--pane-round);
   overflow: hidden;
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  box-shadow: var(--pane-edge);
 }
 
 .project-media img,
 .project-media video {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* Apple-style shine effect for image-only project cards */
-.project-card--image .project-media {
-  overflow: hidden;
+.project-content {
+  padding-top: 0.85rem;
 }
 
+.project-text {
+  font-size: var(--text-body);
+  line-height: 1.3;
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+
+.project-text .ink {
+  color: var(--color-ink);
+}
+
+.project-month {
+  margin-top: 0.3rem;
+  text-transform: capitalize;
+}
+
+/* Brillo estilo Apple en tarjetas con imagen (se mantiene) */
 .project-card--image .project-media::after {
   content: '';
   position: absolute;
@@ -153,12 +303,7 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZon
   left: -75%;
   width: 55%;
   height: 100%;
-  background: linear-gradient(
-    100deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.28) 50%,
-    transparent 70%
-  );
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
   transform: skewX(-15deg);
   transition: left 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
@@ -167,36 +312,6 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZon
 
 .project-card--image:hover .project-media::after {
   left: 150%;
-}
-
-.project-card--image .project-media img {
-  transition: filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-
-.project-content {
-  padding: 0.75rem 0;
-}
-
-.project-content h4 {
-  font-size: 1.0625rem;
-  font-weight: 500;
-  line-height: 1.15;
-  margin-bottom: 0;
-}
-
-.project-month {
-  color: #6b6b6b;
-  text-transform: capitalize;
-  font-size: 0.9375rem;
-  line-height: 1.15;
-}
-
-.month-dash {
-  margin-right: 0.15rem;
-  color: #888;
-  font-size: 1.25em;
-  font-weight: 300;
 }
 
 .video-player {
@@ -216,24 +331,59 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZon
 .project-card:hover .thumbnail {
   opacity: 0;
 }
+
+/* ── Responsive ─────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .projects-intro,
+  .feature,
+  .feature--flip,
+  .archive-year {
+    grid-template-columns: 1fr;
+  }
+
+  .projects-intro .lede {
+    justify-self: start;
+  }
+
+  .feature {
+    min-height: 0;
+  }
+
+  .feature-copy,
+  .feature--flip .feature-copy {
+    order: 2;
+  }
+
+  .feature-date {
+    margin-bottom: 0;
+  }
+
+  .archive-label {
+    position: static;
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+}
 </style>
 
 <script>
 import { onPageLoad } from "../lib/spa-lifecycle";
 
 onPageLoad(() => {
+  const cleanups: (() => void)[] = [];
   document.querySelectorAll<HTMLElement>('.project-card').forEach(card => {
     const video = card.querySelector('video');
     if (!video) return;
-
-    card.addEventListener('mouseenter', () => {
-      video.play();
-    });
-
-    card.addEventListener('mouseleave', () => {
-      video.pause();
-      video.currentTime = 0;
+    const enter = () => { video.play().catch(() => {}); };
+    const leave = () => { video.pause(); video.currentTime = 0; };
+    card.addEventListener('mouseenter', enter);
+    card.addEventListener('mouseleave', leave);
+    cleanups.push(() => {
+      card.removeEventListener('mouseenter', enter);
+      card.removeEventListener('mouseleave', leave);
     });
   });
+  return () => cleanups.forEach((fn) => fn());
 });
 </script>
