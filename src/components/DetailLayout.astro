@@ -42,7 +42,7 @@ const hasStage = Astro.slots.has('stage');
     {hasStage && (
       <div class="detail-stage"><slot name="stage" /></div>
     )}
-    <div class="detail-body">
+    <div class="detail-body pane">
       <slot />
     </div>
   </div>
@@ -101,8 +101,12 @@ const hasStage = Astro.slots.has('stage');
 
 .detail-main {
   display: grid;
-  gap: clamp(2.5rem, 5vw, 4rem);
+  gap: var(--pane-gap);
   min-width: 0;
+}
+
+.detail-body {
+  padding: clamp(2rem, 4.5vw, 4rem);
 }
 
 /* Media a sangre: llena todo el panel */

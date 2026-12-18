@@ -119,6 +119,55 @@
     box-shadow: var(--pane-edge);
   }
 
+  /* Botones de enlaces: [⎋ Texto](url) (ver lib/rehype-link-buttons.mjs) */
+  .content :global(.link-buttons) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.75rem 0;
+  }
+
+  .content :global(a.link-button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 1rem 0.45rem 0.85rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: 450;
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+    text-decoration: none;
+    vertical-align: middle;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-out);
+  }
+
+  .content :global(a.link-button:hover) {
+    background: color-mix(in srgb, var(--color-ink) 11%, transparent);
+  }
+
+  /* El primero de cada fila va destacado */
+  .content :global(.link-buttons a.link-button:first-child) {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .content :global(.link-buttons a.link-button:first-child:hover) {
+    background: color-mix(in srgb, var(--color-ink) 86%, var(--color-paper));
+  }
+
+  .content :global(a.link-button svg) {
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+
+  .content :global(li > a.link-button) {
+    margin: 0.15rem 0.35rem 0.15rem 0;
+  }
+
   .content :global(hr) {
     margin: 2.5rem 0;
     border: 0;

@@ -1,4 +1,3 @@
-import { Button } from 'glisse';
 import { useEffect, useRef, useState } from 'react';
 
 declare global {
@@ -109,9 +108,10 @@ export default function CvButtons() {
   return (
     <>
       <div className="cv-actions">
-        <Button variant="filled" tint="var(--accent-color)" disabled={busy !== null} onClick={downloadHuman}>
+        <button type="button" className="btn btn--primary" disabled={busy !== null} onClick={downloadHuman}>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 2v8.5M4.5 7 8 10.5 11.5 7M3 13.5h10" /></svg>
           {busy === 'human' ? 'Descargando…' : 'Descargar CV'}
-        </Button>
+        </button>
       </div>
       <div ref={widget} className="cv-widget" />
       <p className="cv-robot">

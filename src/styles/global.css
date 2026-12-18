@@ -26,7 +26,7 @@
   --shadow-lift:
     0 0 0 0.5px #181d160f, 0 1px 1px -0.5px #181d160d, 0 2px 2px -1px #181d160d,
     0 4px 4px -2px #181d160d, 0 8px 8px -4px #181d160a, 0 12px 12px -6px #181d1608;
-  --page-max: 1440px;
+  --page-max: none;
 
   /* ── Tipografía fluida ───────────────────────────────────────────────── */
   --text-xs: 0.8125rem;                                   /* 13px caption */

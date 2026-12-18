@@ -38,7 +38,7 @@ export const PAGE_ANIMATIONS: Record<string, PageAnimationConfig> = {
   resume: {
     targets: [
       { selector: ".typewriter", delay: 0 },
-      { selector: ".quote-container", delay: 0.15 },
+      { selector: ".resume-lede", delay: 0.15 },
       { selector: ".resume-content", delay: 0.3 },
       { selector: ".dither", delay: 0.5 },
     ],

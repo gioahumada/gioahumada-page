@@ -20,19 +20,11 @@ for (const project of rest) {
 }
 const years = Object.keys(projectsByYear).map(Number).sort((a, b) => b - a);
 const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZone: 'UTC' });
-
-// Tecnologías más usadas (resumen bajo el título)
-const tagCount = new Map<string, number>();
-for (const p of projects) for (const t of p.data.tags) tagCount.set(t, (tagCount.get(t) ?? 0) + 1);
-const topTags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t]) => t);
 ---
 
 <section class="projects" id="proyectos" aria-labelledby="proyectos-title">
   <header class="projects-intro">
     <h2 id="proyectos-title" class="statement">Proyectos<span class="muted">.</span></h2>
-    <ul class="intro-tags" aria-label="Tecnologías frecuentes">
-      {topTags.map((t, i) => <li class:list={['pill', { 'pill--solid': i === 0 }]}>{t}</li>)}
-    </ul>
   </header>
 
   {featured.map((project, i) => (
@@ -68,7 +60,7 @@ const topTags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).
     {years.map((year) => (
       <section class="archive-year" aria-labelledby={`projects-${year}`}>
         <h3 class="archive-heading" id={`projects-${year}`}>{year}</h3>
-        <div class="projects-grid">
+        <div class="projects-grid pane">
           {projectsByYear[year].map((project) => (
             <article class:list={['project-card', { 'project-card--image': project.data.media.type !== 'video' }]} data-reveal>
               <a href={`/${project.id}`} class="project-link">
@@ -103,34 +95,20 @@ const topTags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).
 <style>
 .projects {
   display: grid;
-  gap: var(--pane-gap);
+  gap: clamp(3rem, 6vw, 5.5rem);
   scroll-margin-top: 5rem;
 }
 
 /* Todo el texto alineado a la misma columna que el hero */
 .projects-intro,
-.feature-copy,
-.archive {
+.feature-copy {
   padding-inline: var(--pane-inset);
 }
 
 /* ── Intro (sin caja) ───────────────────────────────────────────────── */
 .projects-intro {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1.5rem 3rem;
-  padding-block: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 3vw, 2.5rem);
-}
-
-.intro-tags {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.4rem;
-  max-width: 36rem;
-  list-style: none;
+  text-align: center;
+  padding-block: clamp(5rem, 9vw, 8rem) clamp(2.5rem, 5vw, 4rem);
 }
 
 /* ── Destacados: texto libre + media que llena el panel ─────────────── */
@@ -191,20 +169,22 @@ const topTags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).
 /* ── Archivo por año (sin caja, el año va por fuera) ────────────────── */
 .archive {
   display: grid;
-  gap: clamp(3.5rem, 6vw, 5rem);
-  padding-block: clamp(4rem, 7vw, 6rem) 0;
+  gap: var(--pane-gap);
+  padding-top: clamp(1rem, 3vw, 2.5rem);
 }
 
 .archive-year {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-  gap: 2rem var(--pane-inset);
+  gap: 1.5rem var(--pane-gap);
   align-items: start;
 }
 
+/* El año va por fuera de la caja */
 .archive-heading {
   position: sticky;
-  top: 5.5rem;
+  top: 5rem;
+  padding: var(--pane-inset) var(--pane-inset) 0;
   font-size: var(--statement);
   line-height: 1;
   letter-spacing: -0.05em;
@@ -213,8 +193,9 @@ const topTags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: clamp(1.5rem, 3vw, 2.25rem) clamp(1rem, 2vw, 1.5rem);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .project-link {
@@ -318,12 +299,9 @@ const topTags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).
     padding-block: 1rem 2.5rem;
   }
 
-  .intro-tags {
-    justify-content: flex-start;
-  }
-
   .archive-heading {
     position: static;
+    padding: 1.5rem var(--pane-inset) 0;
   }
 }
 </style>

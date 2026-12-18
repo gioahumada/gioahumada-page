@@ -1,11 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import IntroQuote from '../components/IntroQuote.astro';
 import CvButtons from '../components/CvButtons';
 import SocialLinks from '../components/SocialLinks';
 import TypewriterTitle from '../components/TypewriterTitle.astro';
 import DitherBottom from '../components/DitherBottom.astro';
-import { profile } from '../data/resume';
+import { profile, type Entry } from '../data/resume';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -17,6 +16,13 @@ const jsonLd = {
   alumniOf: { '@type': 'CollegeOrUniversity', name: profile.school },
   sameAs: profile.contact.flat().map((l) => l.url).filter((u): u is string => !!u && u.startsWith('http') && u !== profile.site),
 };
+
+const sections: { title: string; entries: Entry[] }[] = [
+  { title: 'Experiencia', entries: profile.experience },
+  { title: 'Investigación', entries: profile.research },
+  { title: 'Docencia', entries: profile.teaching },
+  { title: 'Educación', entries: profile.education },
+];
 ---
 
 <Layout title="Résumé - Giovanni Ahumada" description="Descarga mi CV en versión visual o en versión compatible con sistemas ATS." pageKey="resume">
@@ -26,16 +32,43 @@ const jsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </Fragment>
 
-  <main class="resume-main">
-    <TypewriterTitle words={["Résumé", "Currículum", "Curriculum vitæ"]} />
-    <IntroQuote text="Estoy abierto a nuevas oportunidades: prácticas, proyectos y equipos donde pueda construir, aprender y aportar. Si algo de lo que hago te hace sentido, conversemos." />
+  <main class="panes resume-main">
+    <div class="resume-grid">
+      <!-- Texto sin caja -->
+      <div class="resume-pitch">
+        <TypewriterTitle words={["Résumé", "Currículum", "Curriculum vitæ"]} />
+        <p class="lede resume-lede">
+          <span class="ink">Estoy abierto a nuevas oportunidades: prácticas, proyectos y equipos donde pueda construir, aprender y aportar.</span>{' '}
+          Si algo de lo que hago te hace sentido, conversemos.
+        </p>
+        <div class="resume-content">
+          <CvButtons client:load />
+        </div>
+        <SocialLinks client:idle />
+      </div>
 
-    <div class="resume-content">
-      <CvButtons client:load />
+      <!-- Resumen del CV en caja -->
+      <section class="resume-sheet pane" aria-label="Resumen del CV">
+        <p class="sheet-summary">
+          <span class="ink">{profile.summaryLead}</span>{' '}{profile.summary}
+        </p>
+        {sections.map(({ title, entries }) => (
+          <section class="sheet-section">
+            <h2 class="sheet-heading">{title}</h2>
+            <ul class="sheet-list">
+              {entries.map((e) => (
+                <li class="sheet-entry">
+                  <span class="sheet-role">{e.role}</span>
+                  <span class="sheet-org">{e.org}</span>
+                  <span class="sheet-period">{e.period}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </section>
     </div>
-    <DitherBottom>
-      <SocialLinks client:idle />
-    </DitherBottom>
+    <DitherBottom />
   </main>
 </Layout>
 
@@ -44,11 +77,47 @@ const jsonLd = {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 112vh;
+    padding-inline: var(--pane-gap);
   }
 
   .wrapper {
     overflow-x: clip;
+  }
+
+  .resume-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--pane-gap);
+    align-items: start;
+  }
+
+  .resume-pitch {
+    position: sticky;
+    top: 5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: clamp(2.5rem, 6vw, 5rem) var(--pane-inset);
+  }
+
+  /* El título tipeado usa la escala display */
+  .resume-pitch .typewriter {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+    font-size: var(--display);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    color: var(--color-ink);
+  }
+
+  .resume-lede {
+    max-width: 30ch;
   }
 
   .resume-content {
@@ -56,52 +125,21 @@ const jsonLd = {
     z-index: 1;
   }
 
-  .cv-social {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .cv-social-label {
-    font-size: var(--text-sm);
-    color: var(--primary-color);
-  }
-
-  .cv-social-dock {
-    display: flex;
-    gap: 0.25rem;
-  }
-
-  .cv-social-dock a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    color: var(--primary-color);
-    transition: transform 0.2s ease;
-  }
-
-  .cv-social-dock a:hover {
-    transform: scale(1.12);
-  }
-
   .cv-actions {
     display: flex;
-    justify-content: center;
-    gap: 1rem;
+    gap: 0.6rem;
     flex-wrap: wrap;
-    margin: 2rem auto 0;
-    padding: 0 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .cv-actions .btn:disabled {
+    opacity: 0.6;
   }
 
   .cv-robot {
-    margin-top: 1.5rem;
-    text-align: center;
+    margin-top: 1rem;
     font-size: var(--text-sm);
-    color: var(--primary-color);
+    color: var(--color-muted);
   }
 
   .cv-robot .visually-hidden {
@@ -115,6 +153,7 @@ const jsonLd = {
 
   .cv-robot-who {
     display: inline-block;
+    color: var(--color-ink);
     animation: cv-who-in 0.4s ease both;
   }
 
@@ -129,16 +168,18 @@ const jsonLd = {
 
   .cv-robot-link {
     font: inherit;
-    color: inherit;
+    color: var(--color-ink);
     background: none;
     border: 0;
     padding: 0;
     text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
     cursor: pointer;
   }
 
   .cv-robot-link:hover:not(:disabled) {
-    opacity: 0.7;
+    text-decoration-color: currentColor;
   }
 
   .cv-robot-link:disabled {
@@ -146,10 +187,130 @@ const jsonLd = {
   }
 
   .cv-status {
-    min-height: 1.5rem;
-    margin-top: 1rem;
-    text-align: center;
+    min-height: 1.25rem;
+    margin-top: 0.5rem;
     font-size: var(--text-sm);
-    color: var(--primary-color);
+    color: var(--color-muted);
+  }
+
+  .cv-social {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .cv-social-label {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .cv-social-dock {
+    display: flex;
+    gap: 1.1rem;
+  }
+
+  .cv-social-dock a {
+    display: flex;
+    color: var(--color-muted);
+    transition: color 0.2s ease;
+  }
+
+  .cv-social-dock a:hover {
+    color: var(--color-ink);
+  }
+
+  /* ── Hoja del CV ──────────────────────────────────────────────────── */
+  .resume-sheet {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+    padding: clamp(2rem, 4.5vw, 4rem);
+  }
+
+  .sheet-summary {
+    font-size: var(--text-body);
+    line-height: 1.45;
+    color: var(--color-muted);
+    max-width: 62ch;
+  }
+
+  .sheet-summary .ink {
+    color: var(--color-ink);
+  }
+
+  .sheet-section {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 7fr);
+    gap: 1rem 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .sheet-heading {
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--color-muted);
+    letter-spacing: -0.005em;
+  }
+
+  .sheet-list {
+    display: grid;
+    gap: 1.25rem;
+    list-style: none;
+  }
+
+  .sheet-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1.5rem;
+  }
+
+  .sheet-role {
+    font-size: var(--text-body);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+  }
+
+  .sheet-org {
+    grid-column: 1;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .sheet-period {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .resume-main .dither {
+    min-height: 34vh;
+    margin-top: var(--pane-gap);
+  }
+
+  @media (max-width: 900px) {
+    .resume-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .resume-pitch {
+      position: static;
+      padding-bottom: 2rem;
+    }
+
+    .sheet-section {
+      grid-template-columns: 1fr;
+    }
+
+    .sheet-entry {
+      grid-template-columns: 1fr;
+    }
+
+    .sheet-period {
+      grid-column: 1;
+      grid-row: auto;
+    }
   }
 </style>
