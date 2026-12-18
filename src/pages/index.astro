@@ -12,7 +12,7 @@ const socials = [
 ];
 ---
 
-<Layout title="Giovanni Ahumada" description="Estudiante de Ingeniería Informática en la PUCV. Explora mis proyectos de software, desarrollo web y tecnología." pageKey="home">
+<Layout title="Giovanni Ahumada" description="Ingeniero Informático de la PUCV. Explora mis proyectos de software, desarrollo web y tecnología." pageKey="home">
   <main class="panes home">
     <!-- Hero: texto libre a la izquierda, proyectos en plano inclinado a la derecha -->
     <section class="hero">
@@ -20,7 +20,7 @@ const socials = [
         <span class="hero-icon-wrap"><img src="/logo.webp" alt="" class="hero-icon" width="96" height="96" /></span>
         <h1 class="display hero-title">Hola, soy Giovanni.</h1>
         <p class="lede hero-lede">
-          <span class="ink">Estudiante de Ingeniería Informática en la Pontificia Universidad Católica de Valparaíso.</span>{' '}
+          <span class="ink">Ingeniero Informático de la Pontificia Universidad Católica de Valparaíso.</span>{' '}
           Me apasiona la tecnología y la programación, y estoy comprometido a aprender y crecer en este campo.
         </p>
         <div class="hero-cta">
@@ -50,14 +50,15 @@ const socials = [
 .home {
   display: grid;
   gap: var(--pane-gap);
-  padding-inline: var(--pane-gap);
+  padding-inline: var(--gutter);
 }
 
 /* ── Hero ───────────────────────────────────────────────────────────── */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--pane-gap);
+  gap: var(--col-gap);
+  padding-top: var(--gutter);
   min-height: min(max(34rem, calc(100svh - 5.5rem)), 52rem);
 }
 
@@ -66,7 +67,7 @@ const socials = [
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  padding: 3rem var(--pane-inset);
+  padding: 3rem 0;
 }
 
 .hero-icon-wrap {
@@ -135,7 +136,7 @@ const socials = [
   }
 
   .hero-pitch {
-    padding: 2.5rem var(--pane-inset) 2rem;
+    padding: 1rem 0 0;
   }
 
   .hero-stage {

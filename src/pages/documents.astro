@@ -42,19 +42,14 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', year: '
 <style>
 .docs {
   display: grid;
-  gap: var(--pane-gap);
-  padding-inline: var(--pane-gap);
-}
-
-.docs-intro,
-.doc-copy {
-  padding-inline: var(--pane-inset);
+  gap: clamp(3rem, 6vw, 5.5rem);
+  padding-inline: var(--gutter);
 }
 
 .docs-intro {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--pane-inset);
+  gap: var(--col-gap);
   align-items: end;
   padding-block: clamp(4rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem);
 }
@@ -67,7 +62,7 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', year: '
 .doc {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--pane-gap);
+  gap: var(--col-gap);
   min-height: clamp(28rem, 48vw, 42rem);
 }
 

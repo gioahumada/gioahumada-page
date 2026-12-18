@@ -40,7 +40,7 @@ export const PAGE_ANIMATIONS: Record<string, PageAnimationConfig> = {
       { selector: ".typewriter", delay: 0 },
       { selector: ".resume-lede", delay: 0.15 },
       { selector: ".resume-content", delay: 0.3 },
-      { selector: ".dither", delay: 0.5 },
+      { selector: ".resume-stage", delay: 0.3 },
     ],
   },
   photos: {

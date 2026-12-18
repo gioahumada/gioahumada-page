@@ -18,19 +18,26 @@ import '../styles/header.css';
     const header = document.getElementById('main-header');
     if (!header) return;
 
-    let lastY = window.scrollY;
+    // El header aparece recién al pasar la primera sección
+    const first = document.querySelector<HTMLElement>('main > :first-child');
+    const threshold = () => {
+      const fallback = window.innerHeight * 0.6;
+      if (!first) return fallback;
+      const bottom = first.offsetTop + first.offsetHeight - header.offsetHeight;
+      return Math.max(240, Math.min(bottom, window.innerHeight * 0.9));
+    };
+
     const handleScroll = () => {
-      const y = window.scrollY;
-      // se esconde al bajar, vuelve al subir
-      if (Math.abs(y - lastY) > 6) {
-        header.classList.toggle('hidden', y > lastY && y > 120);
-        lastY = y;
-      }
+      header.classList.toggle('shown', window.scrollY > threshold());
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
     handleScroll();
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   });
 </script>

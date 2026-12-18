@@ -19,7 +19,7 @@ interface Props {
 
 const {
   title,
-  description = "Estudiante de Ingeniería Informática en la PUCV. Conoce mis proyectos de software, desarrollo web y tecnología.",
+  description = "Ingeniero Informático de la PUCV. Conoce mis proyectos de software, desarrollo web y tecnología.",
   pageKey = "default",
 } = Astro.props;
 const shareUrl = new URL(Astro.url.pathname, Astro.site ?? "https://www.gioahumada.cl");
@@ -74,7 +74,7 @@ const shareUrl = new URL(Astro.url.pathname, Astro.site ?? "https://www.gioahuma
   /* Páginas con sistema de paneles: ancho completo (6px al borde) */
   :global(main.panes) {
     max-width: var(--page-max);
-    margin-top: var(--pane-gap);
+    margin-top: 0;
   }
 
   /* Asegura que el footer esté siempre al final */

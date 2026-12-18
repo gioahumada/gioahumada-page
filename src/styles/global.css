@@ -19,6 +19,10 @@
   --pane-radius: 14px;
   --pane-round: 8px;
   --pane-inset: clamp(1.5rem, 4.5vw, 65px);
+  /* Margen lateral único para todo el sitio (header, paneles, texto, footer) */
+  --gutter: clamp(1rem, 4vw, 4.5rem);
+  /* Separación entre columna de texto y columna de media */
+  --col-gap: clamp(1.5rem, 4vw, 4.5rem);
   --pane-edge:
     0 0 0 1px color-mix(in oklab, var(--color-ink) 9%, transparent),
     0 1px 3px #0000000d,
@@ -157,7 +161,7 @@ h3 {
   width: 100%;
   max-width: var(--page-max);
   margin-inline: auto;
-  padding-inline: var(--pane-gap);
+  padding-inline: var(--gutter);
 }
 
 /* Párrafo en dos tonos: primera frase en tinta, el resto atenuado */

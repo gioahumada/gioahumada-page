@@ -60,7 +60,7 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZon
     {years.map((year) => (
       <section class="archive-year" aria-labelledby={`projects-${year}`}>
         <h3 class="archive-heading" id={`projects-${year}`}>{year}</h3>
-        <div class="projects-grid pane">
+        <div class="projects-grid">
           {projectsByYear[year].map((project) => (
             <article class:list={['project-card', { 'project-card--image': project.data.media.type !== 'video' }]} data-reveal>
               <a href={`/${project.id}`} class="project-link">
@@ -100,11 +100,6 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZon
 }
 
 /* Todo el texto alineado a la misma columna que el hero */
-.projects-intro,
-.feature-copy {
-  padding-inline: var(--pane-inset);
-}
-
 /* ── Intro (sin caja) ───────────────────────────────────────────────── */
 .projects-intro {
   text-align: center;
@@ -115,7 +110,7 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZon
 .feature {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--pane-gap);
+  gap: var(--col-gap);
   align-items: center;
 }
 
@@ -169,22 +164,21 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZon
 /* ── Archivo por año (sin caja, el año va por fuera) ────────────────── */
 .archive {
   display: grid;
-  gap: var(--pane-gap);
-  padding-top: clamp(1rem, 3vw, 2.5rem);
+  gap: clamp(3.5rem, 6vw, 5rem);
+  padding-top: clamp(2rem, 4vw, 3.5rem);
 }
 
 .archive-year {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-  gap: 1.5rem var(--pane-gap);
+  gap: 1.5rem var(--col-gap);
   align-items: start;
 }
 
-/* El año va por fuera de la caja */
+/* El año va a la izquierda, fijo al hacer scroll */
 .archive-heading {
   position: sticky;
   top: 5rem;
-  padding: var(--pane-inset) var(--pane-inset) 0;
   font-size: var(--statement);
   line-height: 1;
   letter-spacing: -0.05em;
@@ -195,7 +189,6 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZon
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: clamp(1.5rem, 3vw, 2.25rem) clamp(1rem, 2vw, 1.5rem);
-  padding: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .project-link {
@@ -301,7 +294,6 @@ const monthFormatter = new Intl.DateTimeFormat('es-CL', { month: 'long', timeZon
 
   .archive-heading {
     position: static;
-    padding: 1.5rem var(--pane-inset) 0;
   }
 }
 </style>

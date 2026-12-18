@@ -52,8 +52,8 @@ const hasStage = Astro.slots.has('stage');
 .detail {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: var(--pane-gap) var(--pane-inset);
-  padding: 1.5rem calc(var(--pane-gap) + var(--pane-inset)) 0;
+  gap: var(--pane-gap) var(--col-gap);
+  padding: var(--gutter) var(--gutter) 0;
   align-items: start;
 }
 
@@ -129,7 +129,6 @@ const hasStage = Astro.slots.has('stage');
 @media (max-width: 900px) {
   .detail {
     grid-template-columns: 1fr;
-    padding-inline: calc(var(--pane-gap) + 1rem);
   }
 
   .detail-aside {

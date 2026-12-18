@@ -1,22 +1,27 @@
-/* Barra: blanca, sólida, ancho completo, se esconde al bajar */
+/* Barra fija; oculta hasta pasar la primera sección (ver Header.astro) */
 .header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 1000;
   background: #fff;
   box-shadow: 0 0.5px 0 var(--color-rule);
+  transform: translateY(calc(-100% - 2px));
   transition: transform 0.32s var(--ease-sheet);
+  pointer-events: none;
 }
 
-.header.hidden {
-  transform: translateY(calc(-100% - 2px));
+.header.shown {
+  transform: none;
+  pointer-events: auto;
 }
 
 .nav-container {
   display: flex;
   align-items: center;
   height: 54px;
-  padding: 0 calc(var(--pane-gap) + var(--pane-inset));
+  padding: 0 var(--gutter);
 }
 
 .brand {

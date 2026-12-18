@@ -3,8 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import CvButtons from '../components/CvButtons';
 import SocialLinks from '../components/SocialLinks';
 import TypewriterTitle from '../components/TypewriterTitle.astro';
-import DitherBottom from '../components/DitherBottom.astro';
-import { profile, type Entry } from '../data/resume';
+import { profile } from '../data/resume';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -17,11 +16,12 @@ const jsonLd = {
   sameAs: profile.contact.flat().map((l) => l.url).filter((u): u is string => !!u && u.startsWith('http') && u !== profile.site),
 };
 
-const sections: { title: string; entries: Entry[] }[] = [
-  { title: 'Experiencia', entries: profile.experience },
-  { title: 'Investigación', entries: profile.research },
-  { title: 'Docencia', entries: profile.teaching },
-  { title: 'Educación', entries: profile.education },
+// Anchos de las líneas de la hoja ilustrativa (sin datos reales)
+const blocks = [
+  [92, 84, 88, 60],
+  [70, 90, 82],
+  [86, 78, 64],
+  [90, 72],
 ];
 ---
 
@@ -47,28 +47,25 @@ const sections: { title: string; entries: Entry[] }[] = [
         <SocialLinks client:idle />
       </div>
 
-      <!-- Resumen del CV en caja -->
-      <section class="resume-sheet pane" aria-label="Resumen del CV">
-        <p class="sheet-summary">
-          <span class="ink">{profile.summaryLead}</span>{' '}{profile.summary}
-        </p>
-        {sections.map(({ title, entries }) => (
-          <section class="sheet-section">
-            <h2 class="sheet-heading">{title}</h2>
-            <ul class="sheet-list">
-              {entries.map((e) => (
-                <li class="sheet-entry">
-                  <span class="sheet-role">{e.role}</span>
-                  <span class="sheet-org">{e.org}</span>
-                  <span class="sheet-period">{e.period}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </section>
+      <!-- Hoja ilustrativa en caja: invita a descargar, no muestra el contenido -->
+      <div class="resume-stage pane" aria-hidden="true">
+        <div class="paper">
+          <div class="paper-head">
+            <img src="/logo.webp" alt="" width="56" height="56" />
+            <div>
+              <p class="paper-name">Giovanni Ahumada</p>
+              <span class="bar" style="width:46%"></span>
+            </div>
+          </div>
+          {blocks.map((lines) => (
+            <div class="paper-block">
+              <span class="bar bar--title"></span>
+              {lines.map((w) => <span class="bar" style={`width:${w}%`}></span>)}
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
-    <DitherBottom />
   </main>
 </Layout>
 
@@ -77,7 +74,7 @@ const sections: { title: string; entries: Entry[] }[] = [
     position: relative;
     display: flex;
     flex-direction: column;
-    padding-inline: var(--pane-gap);
+    padding-inline: var(--gutter);
   }
 
   .wrapper {
@@ -89,7 +86,8 @@ const sections: { title: string; entries: Entry[] }[] = [
     z-index: 1;
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--pane-gap);
+    gap: var(--col-gap);
+    padding-top: var(--gutter);
     align-items: start;
   }
 
@@ -100,7 +98,7 @@ const sections: { title: string; entries: Entry[] }[] = [
     flex-direction: column;
     align-items: flex-start;
     gap: 1.25rem;
-    padding: clamp(2.5rem, 6vw, 5rem) var(--pane-inset);
+    padding: clamp(2.5rem, 6vw, 5rem) 0;
   }
 
   /* El título tipeado usa la escala display */
@@ -219,75 +217,80 @@ const sections: { title: string; entries: Entry[] }[] = [
     color: var(--color-ink);
   }
 
-  /* ── Hoja del CV ──────────────────────────────────────────────────── */
-  .resume-sheet {
+  /* ── Hoja ilustrativa ─────────────────────────────────────────── */
+  .resume-stage {
     display: grid;
-    gap: clamp(2rem, 4vw, 3rem);
-    padding: clamp(2rem, 4.5vw, 4rem);
+    place-items: center;
+    min-height: min(calc(100svh - 2 * var(--gutter)), 52rem);
+    padding: clamp(2rem, 5vw, 4.5rem);
+    background-color: var(--pane);
+    background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 16%, transparent) 1px, transparent 1.4px);
+    background-size: 18px 18px;
   }
 
-  .sheet-summary {
-    font-size: var(--text-body);
-    line-height: 1.45;
-    color: var(--color-muted);
-    max-width: 62ch;
+  .paper {
+    width: min(100%, 25rem);
+    aspect-ratio: 1 / 1.414;
+    display: flex;
+    flex-direction: column;
+    gap: 9%;
+    padding: 9% 8%;
+    border-radius: 10px;
+    background: #fff;
+    transform: rotate(-3deg);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent),
+      0 30px 60px -20px rgb(0 0 0 / 0.3),
+      0 12px 24px -12px rgb(0 0 0 / 0.18);
+    transition: transform 0.8s var(--ease-out);
   }
 
-  .sheet-summary .ink {
-    color: var(--color-ink);
+  .resume-stage:hover .paper {
+    transform: rotate(0deg) translateY(-6px);
   }
 
-  .sheet-section {
+  .paper-head {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .paper-head img {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .paper-head > div {
+    flex: 1;
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 7fr);
-    gap: 1rem 2rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--color-rule);
+    gap: 0.45rem;
   }
 
-  .sheet-heading {
-    font-size: var(--text-sm);
-    font-weight: 400;
-    color: var(--color-muted);
-    letter-spacing: -0.005em;
+  .paper-name {
+    font-size: 1.15rem;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
   }
 
-  .sheet-list {
+  .paper-block {
     display: grid;
-    gap: 1.25rem;
-    list-style: none;
+    gap: 0.5rem;
   }
 
-  .sheet-entry {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 1.5rem;
+  .bar {
+    display: block;
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-ink) 9%, transparent);
   }
 
-  .sheet-role {
-    font-size: var(--text-body);
-    line-height: 1.3;
-    letter-spacing: -0.015em;
-    color: var(--color-ink);
-  }
-
-  .sheet-org {
-    grid-column: 1;
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-  }
-
-  .sheet-period {
-    grid-column: 2;
-    grid-row: 1;
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-    white-space: nowrap;
-  }
-
-  .resume-main .dither {
-    min-height: 34vh;
-    margin-top: var(--pane-gap);
+  .bar--title {
+    width: 34%;
+    height: 8px;
+    margin-bottom: 0.2rem;
+    background: color-mix(in srgb, var(--color-ink) 22%, transparent);
   }
 
   @media (max-width: 900px) {
@@ -297,20 +300,11 @@ const sections: { title: string; entries: Entry[] }[] = [
 
     .resume-pitch {
       position: static;
-      padding-bottom: 2rem;
+      padding-bottom: 1rem;
     }
 
-    .sheet-section {
-      grid-template-columns: 1fr;
-    }
-
-    .sheet-entry {
-      grid-template-columns: 1fr;
-    }
-
-    .sheet-period {
-      grid-column: 1;
-      grid-row: auto;
+    .resume-stage {
+      min-height: 28rem;
     }
   }
 </style>
