@@ -1,7 +1,7 @@
 :root {
   /* ── Color (rediseño 2.0) ─────────────────────────── */
   --color-ink: #181d16;
-  --color-paper: #f5f5f4;
+  --color-paper: #fff;
   --pane: color-mix(in srgb, var(--color-ink) 4%, var(--color-paper));
   --pane-raised: #fff;
   --color-muted: color-mix(in oklab, var(--color-ink) 58%, var(--pane));

@@ -46,6 +46,102 @@ const socials = [
   </main>
 </Layout>
 
+<script>
+  import { onPageLoad } from '../lib/spa-lifecycle';
+
+  // Snap de la primera vista: desde el hero, un gesto hacia abajo lleva directo
+  // a Proyectos (y hacia arriba, de vuelta al inicio). Dentro de Proyectos el
+  // scroll es normal.
+  onPageLoad(() => {
+    const hero = document.querySelector<HTMLElement>('.hero');
+    const target = document.getElementById('proyectos');
+    if (!hero || !target) return;
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let locked = false;
+    let unlockTimer = 0;
+    let touchY: number | null = null;
+
+    const top = () => target.getBoundingClientRect().top + window.scrollY;
+    // Si el hero no cabe en la pantalla (teléfonos muy bajos) no hay snap
+    const enabled = () => hero.offsetHeight <= window.innerHeight + 4;
+    const inHero = () => window.scrollY < top() - 2;
+    const atProjectsTop = () => Math.abs(window.scrollY - top()) < 4;
+
+    const go = (y: number) => {
+      locked = true;
+      const from = window.scrollY;
+      const dist = y - from;
+      const duration = reduced ? 0 : 850;
+      const start = performance.now();
+      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const step = (now: number) => {
+        const t = duration ? Math.min(1, (now - start) / duration) : 1;
+        window.scrollTo({ top: from + dist * ease(t), behavior: 'instant' });
+        if (t < 1) requestAnimationFrame(step);
+        else {
+          // Tragar la inercia del trackpad antes de soltar
+          clearTimeout(unlockTimer);
+          unlockTimer = window.setTimeout(() => (locked = false), 450);
+        }
+      };
+      requestAnimationFrame(step);
+    };
+
+    const decide = (dir: number): boolean => {
+      if (!enabled()) return false;
+      if (dir > 0 && inHero()) { go(top()); return true; }
+      if (dir < 0 && (inHero() || atProjectsTop()) && window.scrollY > 0) { go(0); return true; }
+      return false;
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      if (locked) {
+        if (window.scrollY <= top() + 4) e.preventDefault();
+        return;
+      }
+      if (Math.abs(e.deltaY) < 2) return;
+      if (decide(Math.sign(e.deltaY))) e.preventDefault();
+    };
+
+    const onTouchStart = (e: TouchEvent) => { touchY = e.touches[0]?.clientY ?? null; };
+    const onTouchMove = (e: TouchEvent) => {
+      if (touchY === null || !enabled()) return;
+      if (locked) { e.preventDefault(); return; }
+      const dy = touchY - (e.touches[0]?.clientY ?? touchY);
+      if (Math.abs(dy) < 12) return;
+      if ((dy > 0 && inHero()) || (dy < 0 && (inHero() || atProjectsTop()) && window.scrollY > 0)) {
+        e.preventDefault();
+        decide(Math.sign(dy));
+        touchY = null;
+      }
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (locked || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement;
+      if (el.closest('input, textarea, select, [contenteditable]')) return;
+      const down = ['ArrowDown', 'PageDown', ' '].includes(e.key) && !(e.key === ' ' && e.shiftKey);
+      const up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+      if ((down && decide(1)) || (up && decide(-1))) e.preventDefault();
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('keydown', onKey);
+
+    return () => {
+      clearTimeout(unlockTimer);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('keydown', onKey);
+    };
+  });
+</script>
+
 <style>
 .home {
   display: grid;
@@ -54,12 +150,14 @@ const socials = [
 }
 
 /* ── Hero ───────────────────────────────────────────────────────────── */
+/* La primera vista ocupa exactamente la pantalla: Proyectos nunca se asoma */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: var(--col-gap);
-  padding-top: var(--gutter);
-  min-height: min(max(34rem, calc(100svh - 5.5rem)), 52rem);
+  height: 100svh;
+  min-height: 34rem;
+  padding-block: var(--gutter);
 }
 
 .hero-pitch {
@@ -124,23 +222,62 @@ const socials = [
 }
 
 .hero-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding: 0;
   background: #fff;
   box-shadow: var(--pane-edge);
 }
 
+/* Filtro de pantalla sobre la galería: trama de puntos + grano animado */
+.hero-stage::before,
+.hero-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.hero-stage::before {
+  background: radial-gradient(circle, rgb(0 0 0 / 0.55) 0.6px, transparent 1.1px) 0 0 / 3px 3px;
+  mix-blend-mode: multiply;
+  opacity: 0.32;
+}
+
+.hero-stage::after {
+  inset: -50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  mix-blend-mode: multiply;
+  opacity: 0.22;
+  animation: grain 0.36s steps(1) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-7%, 4%); }
+  50% { transform: translate(5%, -6%); }
+  75% { transform: translate(-3%, -8%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-stage::after { animation: none; }
+}
+
 @media (max-width: 900px) {
   .hero {
     grid-template-columns: 1fr;
-    min-height: 0;
+    grid-template-rows: auto minmax(14rem, 1fr);
+    height: auto;
+    min-height: 100svh;
+    gap: 1.75rem;
   }
 
   .hero-pitch {
     padding: 1rem 0 0;
-  }
-
-  .hero-stage {
-    min-height: 26rem;
   }
 }
 </style>
